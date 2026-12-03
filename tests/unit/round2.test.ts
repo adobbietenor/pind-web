@@ -415,3 +415,20 @@ describe("Pull down to refresh (F4)", () => {
     assert.match(read("app/(tabs)/crowds.tsx"), /<CityList /, "Crowds is not the list that refreshes");
   });
 });
+
+// F7 (Build 23 walk): no "No plan yet · add a place or time" and no place/time control in a
+// squad or 1-on-1 chat. A squad's place and time, set when it was started, are one grey line,
+// only when set. Nothing needs a place or a time to chat, join or carry on (the database's side
+// is start_squad, join_squad, crew_messages_post_members and admin_groups_tick, none of which
+// reads one; P-cases already hold the pair's lifecycle without a place).
+describe("No place or time in a chat (F7)", () => {
+  it("S72 the squad and 1-on-1 chats have no place control and no 'No plan yet'; the squad's line shows only when set", () => {
+    for (const f of ["app/group/[id].tsx", "app/chat/[id].tsx"]) {
+      const src = read(f);
+      assert.ok(src.length > 1000, `S72 cannot read ${f}`);
+      assert.doesNotMatch(src, /SoloPlace|addPlace|noPlan|setPlaceOpen/, `${f} offers a place or time again`);
+    }
+    assert.match(read("app/group/[id].tsx"), /\) : view\.squad && planText \? \(/, "the squad's place line shows when nothing is set");
+    assert.doesNotMatch(readFileSync("packages/shared/src/squad.ts", "utf8") + readFileSync("packages/shared/src/solo.ts", "utf8"), /No plan yet|Add a place or time/, "'No plan yet' is back in the copy");
+  });
+});

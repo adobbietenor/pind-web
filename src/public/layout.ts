@@ -266,7 +266,8 @@ a.dirs{display:inline-block;margin-top:8px;font-size:.88rem}
 .empty{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;color:var(--muted)}
 
 /* UI pass 1 (docs/design/ui-pass-1, S1). The crowd page reads top to bottom: title and
-   one line, Details (closed), the question and its counters, the button, spots nearby,
+   one line, Details (closed), the question and its counters, the button (spots nearby only
+   once there is something to list, F8),
    the map. Every tap target here is at least 44px tall (rule 8). */
 details.more{margin:18px 0 0}
 details.more>summary,details.rules-row>summary{
@@ -298,8 +299,6 @@ p.asks{margin:0 0 6px;font-size:.92rem;color:var(--muted)}
 .counter svg{color:#C9A8F0;flex:0 0 auto}
 .cta.ghost{background:#1A1820;border:1px solid var(--accent)}
 .cta.ghost:hover{background:#221e2b}
-.nearby{margin:26px 0 0}
-.nearby-empty{margin:0;border:1px dashed #34303D;border-radius:12px;padding:16px;font-size:.94rem;color:#8D8996}
 figcaption .openmap{font-size:.88rem}
 .foot-share{margin:0 0 12px}
 

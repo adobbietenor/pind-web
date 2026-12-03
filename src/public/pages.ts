@@ -3,7 +3,7 @@
 // Everything here reads through src/public/data.ts, which reads through the anon key
 // and the two public_* database functions. No page filters anything itself (H11).
 
-import { categoryLabel, CITY_ATTRIBUTION, clockLocal, COUNTERS, countNext, entryLine, longWhenLocal, pinNote, WHO_ELSE, CROWD_PAGE_COPY, HOUSE_RULES, ONE_LINER, PIN_IN, pinnedMarker, SEARCH_COPY, SEARCH_DAYS, SEARCH_MAX, searchQuery, SAFETY_COPY, SEE_WHO, SUGGEST_TO, suggestSubject, THRESHOLD_EXPLANATION } from "@pind/shared";
+import { appleMapsPlace, categoryLabel, CITY_ATTRIBUTION, clockLocal, COUNTERS, countNext, entryLine, longWhenLocal, pinNote, WHO_ELSE, CROWD_PAGE_COPY, HOUSE_RULES, ONE_LINER, PIN_IN, pinnedMarker, SEARCH_COPY, SEARCH_DAYS, SEARCH_MAX, searchQuery, SAFETY_COPY, SEE_WHO, SUGGEST_TO, suggestSubject, THRESHOLD_EXPLANATION } from "@pind/shared";
 import type { Env } from "../env";
 import { DEFAULT_TZ, fromLocalInput, localDate } from "../admin/time";
 import { faviconSvg } from "./favicon";
@@ -437,7 +437,6 @@ ${
 <a class="cta" id="cta" href="/g/${escape(g.slug)}/pin">${escape(PIN_IN)}</a>
 <p class="note">${escape(pinNote(cost))}</p>`
 }
-${spotsNearby()}
 ${map.html}`,
     {
       title: `${g.name} · Pin'd`,
@@ -480,12 +479,20 @@ ${map.html}`,
 }
 
 // "Open in Maps" opens Apple Maps on an iPhone; with JavaScript off, or anywhere else,
-// it stays the Google link, which works on every platform.
+// it stays the Google link, which works on every platform. On Apple it is the place link,
+// one pin by name and coordinates (F9: `?ll=&q=` searched the name and listed every Drake
+// Hotel). The server writes the Apple link into data-apple from appleMapsPlace, the same
+// function the app uses, so the page script only swaps it in.
 const APPLE_MAPS =
   `try{if(/iPad|iPhone|iPod/.test(navigator.platform)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){` +
-  `var m=document.querySelectorAll("a.openmap");` +
-  `for(var k=0;k<m.length;k++)m[k].href="https://maps.apple.com/?ll="+encodeURIComponent(m[k].getAttribute("data-ll"))+"&q="+encodeURIComponent(m[k].getAttribute("data-q"));` +
+  `var m=document.querySelectorAll("a.openmap[data-apple]");` +
+  `for(var k=0;k<m.length;k++)m[k].href=m[k].getAttribute("data-apple");` +
   `}}catch(e){}`;
+
+// The Apple place link for a venue with coordinates, as a data attribute (F9).
+function appleAttr(v: { name: string; latitude: number | null; longitude: number | null }): string {
+  return v.latitude === null || v.longitude === null ? "" : ` data-apple="${escape(appleMapsPlace(v.name, v.latitude, v.longitude))}"`;
+}
 
 // "Who else is going?" rather than "See who's going", for two reasons: the page's own
 // description already says "See who's going, meet them there.", so the heading would
@@ -559,11 +566,9 @@ ${blurbBlock(door.gathering)}
 </div></details>`;
 }
 
-// **Spots nearby** replaces "Where crews meet" (UI pass 1, rule 3: we don't engineer
-// meeting places). A quiet empty state until there is something to list here.
-function spotsNearby(): string {
-  return `<section class="nearby"><p class="kicker">${CROWD_PAGE_COPY.spotsNearby}</p><p class="nearby-empty">${CROWD_PAGE_COPY.nothingNearby}</p></section>`;
-}
+// **Spots nearby** replaced "Where crews meet" (UI pass 1, rule 3) as a quiet empty state.
+// F8 (Build 23 walk): hidden while it is empty, which it always is until there is something
+// to list, so W2 no longer draws it at all. It comes back with its first list.
 
 // The venue and its meeting spots, never people (H1), and never the viewer (H4).
 //
@@ -644,9 +649,7 @@ function readyMapUrl(v: Crowd2["venue"], zoom: number): string | null {
 function caption(v: Crowd2["venue"], attribution: boolean): string {
   const open = venueDirections(v);
   const link = open
-    ? `<a class="openmap" href="${escape(open)}" target="_blank" rel="noopener" data-ll="${escape(
-        `${v.latitude},${v.longitude}`,
-      )}" data-q="${escape(v.name)}">Open in Maps</a>`
+    ? `<a class="openmap" href="${escape(open)}" target="_blank" rel="noopener"${appleAttr(v)}>${CROWD_PAGE_COPY.openInMaps}</a>`
     : "";
   const mapbox = attribution
     ? `<br><span class="credit">© <a href="https://www.mapbox.com/about/maps/" rel="nofollow noopener">Mapbox</a> ` +
@@ -752,7 +755,7 @@ export async function w3(request: Request, env: Env, slug: string): Promise<Resp
 <p class="lede">${escape(longWhen(door.gathering.starts_at, tz))}${DOT}${escape(v.name)}</p>
 ${v.address ? `<p class="addr">${escape(v.address)}</p>` : ""}
 ${real ? `<figure>${venueFrame(real, v)}</figure>` : ""}
-${open ? `<a class="cta openmap" href="${escape(open)}" target="_blank" rel="noopener" data-ll="${escape(`${v.latitude},${v.longitude}`)}" data-q="${escape(v.name)}">Open in Maps</a>` : ""}`,
+${open ? `<a class="cta openmap" href="${escape(open)}" target="_blank" rel="noopener"${appleAttr(v)}>${CROWD_PAGE_COPY.openInMaps}</a>` : ""}`,
     {
       title: `${door.gathering.name} · ${v.name} · Pin'd`,
       canonical: `${origin}/g/${door.gathering.slug}/spot`,
@@ -888,6 +891,8 @@ export function w2Facts(door: Crowd2, origin: string) {
           width: 768,
           height: 480,
           openInMaps: venueDirections(v),
+          // F9: the app on iOS opens this one (one pin, by name and coordinates).
+          openInAppleMaps: v.latitude === null || v.longitude === null ? null : appleMapsPlace(v.name, v.latitude, v.longitude),
           markers: placed.filter((p) => p.n !== null).map(({ at, n }) => ({ n: n!, left: at!.left, top: at!.top })),
         }
       : null,

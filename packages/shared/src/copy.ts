@@ -252,7 +252,17 @@ export function effectiveEnd(startsAt: string, endsAt: string | null): string {
 export const CROWD_PAGE_COPY = {
   details: "Details",
   hideDetails: "Hide details",
-  spotsNearby: "Spots nearby",
-  nothingNearby: "Nothing listed near here yet.",
+  // F8 (Build 23 walk): "Spots nearby" is hidden while it is empty, which is always, until
+  // there is something to list. Its words come back with its first list.
   openInMaps: "Open in Maps",
 } as const;
+
+// **F9 (Build 23 walk): "Open in Maps" is one pin on the venue, by name and coordinates.** On an
+// iPhone it opened Apple Maps at `?ll=<the venue>&q=<its name>`, and Apple reads `q` as words
+// typed into its search box: "Drake Hotel" near the Drake Hotel listed every Drake Hotel.
+// Apple's place link takes the coordinate as the place and the name as its label, so there
+// is nothing to search: one pin. The web pages' script and the app on iOS both use this one
+// function. Off Apple, the Google link stays (venueDirections, src/public/map.ts).
+export function appleMapsPlace(name: string, latitude: number, longitude: number): string {
+  return `https://maps.apple.com/place?coordinate=${encodeURIComponent(`${latitude},${longitude}`)}&name=${encodeURIComponent(name)}`;
+}

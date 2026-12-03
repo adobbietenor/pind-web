@@ -85,7 +85,7 @@ interface Facts {
   // W2's own line under the button, and its Details link (UI pass 1: one rule, w2Facts).
   note?: string;
   link?: { href: string; label: string } | null;
-  map: { src: string; width: number; height: number; openInMaps: string | null; markers: { n: number; left: number; top: number }[] } | null;
+  map: { src: string; width: number; height: number; openInMaps: string | null; openInAppleMaps?: string | null; markers: { n: number; left: number; top: number }[] } | null;
   spots: { n: number | null; name: string; description: string | null; meet: string; walk: number | null; offMap: boolean; directions: string | null }[];
 }
 async function factsFor(slug: string): Promise<Facts | null> {
@@ -595,11 +595,8 @@ export default function CrowdPage() {
         <Button label={ONE_ON_ONE_COPY.done} onPress={() => setMeetSheet(false)} />
       </Sheet>
 
-      {/* Spots nearby (W2's placeholder, UI pass 1 rule 3), then the map last. */}
-      <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
-        <Text style={styles.kicker}>{CROWD_PAGE_COPY.spotsNearby}</Text>
-        <Text style={styles.nearbyEmpty}>{CROWD_PAGE_COPY.nothingNearby}</Text>
-      </View>
+      {/* The map last. "Spots nearby" is hidden while it is empty (F8), which it always is
+          until there is something to list. */}
 
       {view.facts?.map ? (
         <View style={{ marginTop: spacing.lg }}>
@@ -615,7 +612,8 @@ export default function CrowdPage() {
           </View>
           <Text style={styles.caption}>
             {view.facts.map.openInMaps ? (
-              <Text style={styles.link} onPress={() => void Linking.openURL(view.facts!.map!.openInMaps!)}>
+              // F9: on iOS, Apple's place link (one pin, by name and coordinates); elsewhere Google's.
+              <Text style={styles.link} onPress={() => void Linking.openURL((Platform.OS === "ios" && view.facts!.map!.openInAppleMaps) || view.facts!.map!.openInMaps!)}>
                 {CROWD_PAGE_COPY.openInMaps}
               </Text>
             ) : null}
@@ -650,7 +648,6 @@ const styles = StyleSheet.create({
   counts: { marginTop: spacing.lg, marginBottom: spacing.lg, gap: 4 },
   asks: { fontSize: 15, color: palette.textMuted, marginBottom: 2 },
   kicker: { fontFamily: fonts.headline, fontSize: 13, letterSpacing: 1.2, textTransform: "uppercase", color: palette.textMuted },
-  nearbyEmpty: { fontSize: 15, color: "#8D8996", padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderStyle: "dashed", borderColor: "#34303D" },
   venueName: { position: "absolute", left: 0, right: 0, top: "50%", marginTop: 16, textAlign: "center", fontFamily: fonts.headline, fontSize: 13, color: "#fff", textShadowColor: "#0B0A0D", textShadowRadius: 4 },
   small: { fontSize: 13, lineHeight: 18, color: palette.textMuted },
   oneStep: {
