@@ -372,12 +372,46 @@ describe("The launch intro (round 3, item 15)", () => {
 // #19 (black screen after back, iOS): a hidden tab route's fade starts it at opacity 0, and a
 // re-commit on iOS can leave it there under a drawn tab bar. The hidden routes never fade.
 describe("Hidden tab routes never fade (#19)", () => {
-  it("S69 every href: null route in the tabs has animation 'none'; the four tabs keep the crossfade", () => {
+  it("S69 every href: null route in the tabs has animation 'none'", () => {
     const layout = read("app/(tabs)/_layout.tsx");
     const hidden = [...layout.matchAll(/<Tabs\.Screen name="([^"]+)" options=\{\{([^}]*href: null[^}]*)\}\}/g)];
     // The pattern must see the two real hidden routes, or "every one" passes by finding none.
     assert.deepEqual(hidden.map((m) => m[1]).sort(), ["city/[slug]", "crowd/[slug]"], "the scan cannot see the hidden routes");
     for (const [, name, options] of hidden) assert.match(options!, /animation: "none"/, `${name} fades`);
-    assert.match(layout, /animation: reduce \? "none" : "fade"/, "the visible tabs lost their crossfade");
+  });
+
+  // F1 (#19 again, Build 23 walk): a black tab after fast switching on iOS. The navigator's fade
+  // was native-driven over all four tabs at once and could be cut off mid-way; now the
+  // navigator never animates and each tab fades itself in on the JavaScript driver, from more
+  // than nothing, back at 1 whenever it stops. check:tabs switches for a minute in Chrome.
+  it("S70 the navigator never animates a tab; TabScene fades on the JS driver, from above 0, and rests at 1", () => {
+    const layout = read("app/(tabs)/_layout.tsx");
+    assert.match(layout, /screenOptions=\{\{ headerShown: false, animation: "none" \}\}/, "the navigator animates the tabs again");
+    assert.doesNotMatch(layout, /"fade"|"shift"|transitionSpec|sceneStyleInterpolator/, "a navigator transition came back");
+    assert.match(layout, /screenLayout=\{\(\{ children \}\) => <TabScene>\{children\}<\/TabScene>\}/, "the tabs are not wrapped in TabScene");
+    const motion = read("components/Motion.tsx");
+    const scene = motion.slice(motion.indexOf("export function TabScene"));
+    assert.ok(scene.length > 100 && scene.length < motion.length, "S70 cannot find TabScene");
+    const body = scene.slice(0, scene.indexOf("\n}\n") + 3);
+    assert.match(body, /useNativeDriver: false/, "the tab fade went back to the native driver");
+    assert.doesNotMatch(body, /NATIVE_DRIVER|useNativeDriver: true/, "the tab fade went back to the native driver");
+    assert.match(body, /return \(\) => \{\s*a\.stop\(\);\s*v\.setValue\(1\);/, "an interrupted tab fade is not put back to fully drawn");
+    assert.match(body, /a\.start\(\(\) => v\.setValue\(1\)\)/, "a finished or stopped tab fade does not end at 1");
+    const from = Number((read("lib/motion.ts").match(/export const TAB_FADE_FROM = ([\d.]+)/) ?? [])[1]);
+    assert.ok(from > 0 && from < 1, "the tab fade starts from nothing (or does not fade)");
+  });
+});
+
+// F4 (Build 23 walk): pull down to refresh on Crowds, the event page, My Events, Connections
+// and Profile. One way: AppScreen's onRefresh, which draws the platform's own control.
+describe("Pull down to refresh (F4)", () => {
+  it("S71 the five screens pass onRefresh to their frame, and the frame draws RefreshControl from it", () => {
+    const frame = read("components/AppScreen.tsx");
+    assert.match(frame, /refreshControl=\{onRefresh \? <RefreshControl refreshing=\{refreshing\} onRefresh=\{pulled\}/, "AppScreen does not draw the pull from onRefresh");
+    for (const f of ["app/(tabs)/city/[slug].tsx", "app/(tabs)/crowd/[slug].tsx", "app/(tabs)/my-events.tsx", "app/(tabs)/connections.tsx", "app/(tabs)/me.tsx"]) {
+      assert.match(read(f), /<AppScreen[^>]*onRefresh=\{/, `${f} cannot be pulled to refresh`);
+    }
+    // Crowds is the city list (F6), so it is pulled through CityList.
+    assert.match(read("app/(tabs)/crowds.tsx"), /<CityList /, "Crowds is not the list that refreshes");
   });
 });

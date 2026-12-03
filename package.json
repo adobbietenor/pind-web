@@ -47,6 +47,7 @@
     "check:pair": "node --env-file=.dev.vars scripts/pair-check.mjs",
     "check:a24": "node --env-file=.dev.vars scripts/a24-check.mjs",
     "check:community": "node --env-file=.dev.vars scripts/community-check.mjs",
-    "import:city": "node --env-file=.dev.vars scripts/city-import.mjs"
+    "import:city": "node --env-file=.dev.vars scripts/city-import.mjs",
+    "check:tabs": "node --env-file=.dev.vars scripts/tabs-check.mjs"
   }
 }

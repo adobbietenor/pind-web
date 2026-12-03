@@ -36,10 +36,10 @@ describe("The cities, one list (M3.3c)", () => {
     assert.match(lib, /if \(!city \|\| !cityOpens\(slug\)\) throw/, "the app's list asks for a city without checking it is live");
   });
 
-  it("K03 the picker and the list draw from CITIES and cityOpens — no screen keeps its own list of cities", () => {
+  it("K03 Crowds and the list draw from CITIES and cityOpens — no screen keeps its own list of cities", () => {
+    // F6: Crowds is the live city's list, read from CITIES through liveCity(); no picker.
     const home = appFiles.find((f) => f.path.endsWith("app/(tabs)/crowds.tsx"))!.source;
-    assert.match(home, /CITIES\.map/, "the home screen does not draw the shared list");
-    assert.match(home, /disabled=\{!opens\}/, "a city that is not live can be tapped");
+    assert.match(home, /liveCity\(\)/, "the Crowds tab does not take the live city from the shared list");
     const list = appFiles.find((f) => f.path.endsWith("app/(tabs)/city/[slug].tsx"))!.source;
     assert.match(list, /cityOpens\(city\.slug\)/, "the list screen does not refuse a city that is not live");
     const named = appFiles.filter((f) => /["'](Vancouver|Calgary|Montreal)["']/.test(f.source)).map((f) => f.path);
@@ -52,8 +52,16 @@ describe("The cities, one list (M3.3c)", () => {
     assert.match(door, /city: string = liveCity\(\)\.slug/, "W1's door no longer defaults to the live city");
   });
 
-  it("K05 the header's home is the live city's list, and that route exists (#1)", () => {
-    assert.equal(homeList(), `/city/${liveCity().slug}`);
-    assert.ok(statSync(join(process.cwd(), "app", "src", "app", "(tabs)", "city", "[slug].tsx")).isFile(), "the city list route moved; the header would go nowhere");
+  it("K05 the header's home is the Crowds tab, which draws the live city's list (#1, F6)", () => {
+    assert.equal(homeList(), "/crowds");
+    const tab = readFileSync(join(process.cwd(), "app", "src", "app", "(tabs)", "crowds.tsx"), "utf8");
+    assert.match(tab, /<CityList slug=\{liveCity\(\)\.slug\}/, "Crowds does not open on the live city's list (F6)");
+    assert.ok(statSync(join(process.cwd(), "app", "src", "app", "(tabs)", "city", "[slug].tsx")).isFile(), "the city list route moved; links to it would go nowhere");
+  });
+
+  it("K06 nobody picks a city while one is live (F6): no picker on the Crowds tab, and none on W1", () => {
+    const tab = readFileSync(join(process.cwd(), "app", "src", "app", "(tabs)", "crowds.tsx"), "utf8");
+    assert.doesNotMatch(tab, /CITIES\.map|comingSoon|Pick a city/, "the Crowds tab asks for a city again");
+    assert.equal(CITIES.filter((c) => c.live).length, 1, "a second city is live: Crowds and W1 need the decision first");
   });
 });

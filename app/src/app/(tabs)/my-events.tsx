@@ -236,7 +236,7 @@ export default function MyEvents() {
   const nothing = groups.every((g) => g.events.length === 0);
 
   return (
-    <AppScreen>
+    <AppScreen onRefresh={() => refetch()}>
       <Heading>{MY_EVENTS_COPY.title}</Heading>
       {chats.data.length === 0 ? (
         <EmptyCard

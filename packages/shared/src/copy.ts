@@ -195,6 +195,30 @@ export const COUNTERS = {
   pinnedIn: (n: number) => (n === 1 ? "1 person pinned in." : `${n} people pinned in.`),
 } as const;
 
+// **F3 (Build 23 walk): when you're going, the count includes you, clearly.** "3 going" read
+// as three other people to someone who was one of them. So for the person who is going (and,
+// on the second line, open to meeting) the number is said with them in it: "Just you so far",
+// "You and 2 others are going". Someone not going still reads "3 going".
+//
+// **App only.** It depends on who is reading, and the Worker never renders anything that
+// depends on who someone is (CLAUDE.md, the boundary rule): W2 draws COUNTERS, never these.
+// C20 fails if anything under src/ uses them.
+//
+// The number is the database's (gathering_counts), the person's own pin says whether they are
+// in it. Everyone else is the rest of it, a +1 of yours included: they are going too.
+export const YOU_COUNTERS = {
+  going: (n: number, youre: boolean): string => {
+    if (!youre) return COUNTERS.going(n);
+    const others = Math.max(0, n - 1);
+    return others === 0 ? "Just you so far" : `You and ${others} ${others === 1 ? "other" : "others"} are going`;
+  },
+  open: (n: number, youre: boolean): string => {
+    if (!youre) return COUNTERS.open(n);
+    const others = Math.max(0, n - 1);
+    return others === 0 ? "Just you open to meeting so far" : `You and ${others} ${others === 1 ? "other" : "others"} are open to meeting`;
+  },
+} as const;
+
 // The next step under the counters, said only when it is one person away (#14).
 export function countNext(open: number): string | null {
   return countLine(1, open).next;

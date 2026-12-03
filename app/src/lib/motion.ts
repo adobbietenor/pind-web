@@ -31,6 +31,10 @@ export const STAGGER_MS = 25;
 // Past this many, the rest arrive with the last: a long list never waits on its own entrance.
 export const STAGGER_MAX = 4;
 export const EASE_OUT = Easing.out(Easing.cubic);
+// A tab coming into view (F1): from this much drawn to fully drawn, on the JavaScript driver
+// (components/Motion.tsx, TabScene). Never from 0: an interrupted fade is still a visible tab.
+export const TAB_FADE_MS = 150;
+export const TAB_FADE_FROM = 0.5;
 // Animated's native driver on the phone; on the web there is none.
 export const NATIVE_DRIVER = Platform.OS !== "web";
 

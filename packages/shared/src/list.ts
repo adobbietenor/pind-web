@@ -19,6 +19,7 @@ import {
   TABS,
   type TabValue,
 } from "./constants.ts";
+import { YOU_COUNTERS } from "./copy.ts";
 import { fromLocalInput, localDate } from "./time.ts";
 
 // Only the fields the arithmetic needs. data.ts's Crowd has these and more, so it
@@ -328,6 +329,13 @@ export function crowdLine(g: CrowdCounts): string {
   // rather than about the reader: the count is the information, the tap is the point,
   // and what the crews are doing is on the other side of it.
   return g.pinned === 0 ? `${g.pinned} going · be the first` : `${g.pinned} going · see who else is going`;
+}
+
+// F3: a card on the app's list (A6/A7) for someone who is going says the count with them in
+// it ("Just you so far", "You and 2 others are going"); for anyone else it is crowdLine. App
+// only: W1 draws crowdLine (YOU_COUNTERS in copy.ts says why).
+export function youCardLine(g: CrowdCounts, youre: boolean): string {
+  return youre ? YOU_COUNTERS.going(g.pinned, true) : crowdLine(g);
 }
 
 // ---------------------------------------------------------------------------

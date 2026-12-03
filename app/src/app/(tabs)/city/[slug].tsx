@@ -13,8 +13,17 @@
 //     interest can never empty the page; one with no chip is named as resting. Visibly
 //     on, with "Show everything" in the same line. Narrowing, never reordering (Q10).
 //     The rules are packages/shared/src/search.ts (Y02–Y05).
+//
+// Build 23 walk:
+//   * F6 — **this is the Crowds tab** while one city is live (crowds.tsx draws it): nobody
+//     picks Toronto. /city/<slug> still opens it from a link.
+//   * F2 — the counts are read again every time you come back to the list (they came from
+//     the same gathering_counts as the event page, but were read once, when the tab first
+//     opened, so a pin made since still said "0 going"). Quietly: the list stays on screen.
+//   * F3 — a card you're going to says the count with you in it (youCardLine).
+//   * F4 — pull down to refresh.
 import { Tabs, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Linking, StyleSheet, Text, TextInput, View } from "react-native";
 import {
   categoryLabel,
@@ -24,7 +33,6 @@ import {
   cityOpens,
   clockLocal,
   colors as palette,
-  crowdLine,
   entryLine,
   fonts,
   HOME_COPY,
@@ -43,21 +51,30 @@ import {
   TABS,
   type DayGroup,
   type TabValue,
+  youCardLine,
 } from "@pind/shared";
 import { AppScreen } from "@/components/AppScreen";
 import { Trouble } from "@/components/Trouble";
 import { Body, Heading, Notice } from "@/components/ui";
 import { failed, type Described } from "@/lib/errors";
-import { loadCityWeek, myPinnedSlugs, searchCity, viewOf, type CityWeek, type ListGathering } from "@/lib/crowds";
+import { loadCityWeek, myPins, searchCity, viewOf, type CityWeek, type ListGathering } from "@/lib/crowds";
 import { readInterests, saveInterests } from "@/lib/interests";
 import { report } from "@/lib/sentry";
 import { Tap } from "@/components/Tap";
 import { Rise } from "@/components/Motion";
 
 type Found = { q: string; count: number; days: DayGroup<ListGathering>[] };
+// The person's own pins here, by slug (F3: with whether each is open to meeting).
+type Mine = Map<string, { open: boolean }>;
 
-export default function CityList() {
+// /city/<slug>, from a link.
+export default function CityRoute() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
+  return <CityList slug={slug} />;
+}
+
+// A city's list. `footer` sits under the list (the Crowds tab puts the profile offer there).
+export function CityList({ slug, footer }: { slug: string; footer?: ReactNode }) {
   const router = useRouter();
   const city = CITIES.find((c) => c.slug === slug);
   const [week, setWeek] = useState<CityWeek | null>(null);
@@ -76,17 +93,30 @@ export default function CityList() {
   // #3: the gatherings here you have pinned. Read on every visit — the list stays
   // mounted as a tab, and someone who just pinned on A8 comes straight back to it. A
   // convenience like the interests: unreadable, the cards simply carry no mark.
-  const [mine, setMine] = useState<Set<string>>(new Set());
+  const [mine, setMine] = useState<Mine>(new Map());
+  const readMine = useCallback(
+    () =>
+      myPins()
+        .then((m) => setMine(m))
+        .catch((err) => report(err, "read my pins for the list")),
+    [],
+  );
+  // F2: back on the list, the counts are read again, quietly — the week on screen stays until
+  // the new one is in, and a failure here leaves it (the last good counts) rather than a
+  // retry screen. The first visit is the effect below; this is every return.
+  const shown = useRef(false);
+  const rereadWeek = useCallback(() => {
+    if (!city || !cityOpens(city.slug)) return Promise.resolve();
+    return loadCityWeek(city.slug)
+      .then((w) => setWeek(w))
+      .catch((err) => report(err, "read this week's crowds again"));
+  }, [city?.slug]);
   useFocusEffect(
     useCallback(() => {
-      let live = true;
-      myPinnedSlugs()
-        .then((m) => live && setMine(m))
-        .catch((err) => report(err, "read my pins for the list"));
-      return () => {
-        live = false;
-      };
-    }, []),
+      void readMine();
+      if (shown.current) void rereadWeek();
+      shown.current = true;
+    }, [readMine, rereadWeek]),
   );
 
   useEffect(() => {
@@ -184,7 +214,7 @@ export default function CityList() {
   };
 
   return (
-    <AppScreen edges={["top"]}>
+    <AppScreen edges={["top"]} onRefresh={() => Promise.all([rereadWeek(), readMine(), found ? Promise.resolve(runSearch(found.q)) : null])}>
       <Tabs.Screen options={{ title: city.name }} />
       {/* The header is hidden app-wide, so the city is said here (Alex, 6 Oct). */}
       <Text style={styles.city}>{city.name}</Text>
@@ -292,11 +322,12 @@ export default function CityList() {
           )}
         </>
       )}
+      {footer}
     </AppScreen>
   );
 }
 
-function SearchResults({ found, mine, cityName, onClear, onOpen }: { found: Found; mine: Set<string>; cityName: string; onClear: () => void; onOpen: (slug: string) => void }) {
+function SearchResults({ found, mine, cityName, onClear, onOpen }: { found: Found; mine: Mine; cityName: string; onClear: () => void; onOpen: (slug: string) => void }) {
   if (found.count === 0) {
     return (
       <View style={{ marginTop: spacing.lg }}>
@@ -330,7 +361,7 @@ function SearchResults({ found, mine, cityName, onClear, onOpen }: { found: Foun
   );
 }
 
-function Days({ days, mine, onOpen }: { days: DayGroup<ListGathering>[]; mine: Set<string>; onOpen: (slug: string) => void }) {
+function Days({ days, mine, onOpen }: { days: DayGroup<ListGathering>[]; mine: Mine; onOpen: (slug: string) => void }) {
   return (
     <>
       {days.map((d) => (
@@ -366,7 +397,7 @@ function Card({ g, going, onPress }: { g: ListGathering; going: boolean; onPress
       </View>
       <Text style={styles.where}>{g.venue_name}</Text>
       {g.blurb ? <Text style={styles.what}>{g.blurb}</Text> : null}
-      <Text style={styles.tally}>{crowdLine(g)}</Text>
+      <Text style={styles.tally}>{youCardLine(g, going)}</Text>
     </Tap>
   );
 }

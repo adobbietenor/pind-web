@@ -57,22 +57,29 @@ export default function Profile() {
   //
   // **A load that could not arrive is not "nothing here"** (M3.1, airplane mode): it
   // used to fall through to "Set up your profile" for somebody who has one.
+  const load = useCallback(async (live: () => boolean = () => true) => {
+    try {
+      const loaded = await loadMe();
+      if (!live()) return;
+      setLoadTrouble(null);
+      setMe(loaded);
+      setHandle(loaded?.instagram ?? "");
+      setUrl(await photoUrl(loaded?.photoPath ?? null).catch(() => null));
+    } catch (err) {
+      if (live()) setLoadTrouble(failed("load your profile", err));
+    }
+  }, []);
   useFocusEffect(
     useCallback(() => {
       let live = true;
-      setLoadTrouble(null);
-      (async () => {
-        const loaded = await loadMe();
-        if (!live) return;
-        setMe(loaded);
-        setHandle(loaded?.instagram ?? "");
-        setUrl(await photoUrl(loaded?.photoPath ?? null).catch(() => null));
-      })().catch((err) => live && setLoadTrouble(failed("load your profile", err)));
+      void load(() => live);
       return () => {
         live = false;
       };
-    }, [attempt]),
+    }, [attempt, load]),
   );
+  // F4: pull down to refresh.
+  const pulled = () => load();
 
   if (loadTrouble) {
     return (
@@ -95,7 +102,7 @@ export default function Profile() {
     return (
       // Signed out (UI pass 1, 038): the short "Already on Pin'd?" at the top, the same
       // profile offer as A5 at the foot.
-      <AppScreen edges={["top"]} contentStyle={{ flexGrow: 1 }}>
+      <AppScreen edges={["top"]} contentStyle={{ flexGrow: 1 }} onRefresh={pulled}>
         <Heading>Profile</Heading>
         <View style={{ marginBottom: spacing.md }}>
           <Body muted>You&#39;re not signed in.</Body>
@@ -130,7 +137,7 @@ export default function Profile() {
   const shows = !!me.photoPath && photoShowsToOthers(me.photoStatus);
 
   return (
-    <AppScreen edges={["top"]}>
+    <AppScreen edges={["top"]} onRefresh={pulled}>
         <Heading>Profile</Heading>
 
         {error ? <Notice tone="stop">{error}</Notice> : null}

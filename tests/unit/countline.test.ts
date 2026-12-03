@@ -44,3 +44,42 @@ describe("The room's number is the database's (#14)", () => {
     assert.equal(GO_TOGETHER_AT, ROOM_OPENS_AT + 1);
   });
 });
+
+// F3 (Build 23 walk): when you're going, the count includes you, clearly. App only.
+describe("The count with you in it (F3)", async () => {
+  const { YOU_COUNTERS, COUNTERS } = await import("../../packages/shared/src/copy.ts");
+  const { youCardLine, crowdLine } = await import("../../packages/shared/src/list.ts");
+  it("C17 going: 'Just you so far', then 'You and N others are going', 1 other singular", () => {
+    assert.equal(YOU_COUNTERS.going(1, true), "Just you so far");
+    assert.equal(YOU_COUNTERS.going(2, true), "You and 1 other are going");
+    assert.equal(YOU_COUNTERS.going(3, true), "You and 2 others are going");
+    // Your pin not in the number (a hidden or seed edge): never "You and -1 others".
+    assert.equal(YOU_COUNTERS.going(0, true), "Just you so far");
+  });
+  it("C18 open to meeting the same way; not going or not open, the plain count W2 uses", () => {
+    assert.equal(YOU_COUNTERS.open(1, true), "Just you open to meeting so far");
+    assert.equal(YOU_COUNTERS.open(3, true), "You and 2 others are open to meeting");
+    for (const n of [0, 1, 3, 37]) {
+      assert.equal(YOU_COUNTERS.going(n, false), COUNTERS.going(n), `${n} going changed for someone not going`);
+      assert.equal(YOU_COUNTERS.open(n, false), COUNTERS.open(n), `${n} open changed for someone not open`);
+    }
+    assert.equal(YOU_COUNTERS.going(3, false), "3 going");
+  });
+  it("C19 a card: W1's line when you're not going, the count with you in it when you are", () => {
+    for (const pinned of [0, 1, 3]) assert.equal(youCardLine({ pinned, open_to_meeting: 0, crews_open: false }, false), crowdLine({ pinned, open_to_meeting: 0, crews_open: false }));
+    assert.equal(youCardLine({ pinned: 3, open_to_meeting: 0, crews_open: false }, true), "You and 2 others are going");
+  });
+  it("C20 the Worker never says 'you': nothing under src/ uses YOU_COUNTERS or youCardLine", () => {
+    const files: string[] = [];
+    const walk = (d: string) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        if (e.isDirectory()) walk(`${d}/${e.name}`);
+        else if (/\.ts$/.test(e.name)) files.push(`${d}/${e.name}`);
+      }
+    };
+    walk("src");
+    assert.ok(files.length > 10 && files.some((f) => readFileSync(f, "utf8").includes("COUNTERS.going")), "C20 cannot see the Worker's own count — a scan that finds nothing proves nothing");
+    const using = files.filter((f) => /YOU_COUNTERS|youCardLine/.test(readFileSync(f, "utf8")));
+    assert.deepEqual(using, [], "the Worker renders a count that depends on who is reading");
+  });
+});

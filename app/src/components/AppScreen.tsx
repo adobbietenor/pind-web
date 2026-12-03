@@ -19,6 +19,10 @@
 //     after the email), so a step that kept the last one's scroll opened at its foot. A
 //     route that changes step passes `step` to the frame; a component inside the frame
 //     calls `useStepTop(step)`; S56 fails either that does not.
+//   * **Pull down to refresh** (F4): a screen that passes `onRefresh` gets the platform's own
+//     pull-to-refresh on its scroll; the spinner stays until the promise settles, whatever it
+//     settles to (the screen says what failed, where it failed). On the web React Native Web
+//     draws no pull gesture; the browser's own reload is there.
 //
 // **A screen with a `footer` is a conversation** (the room, a squad, a 1-on-1: the
 // thread pass, 16 Oct 2026). The box is not in the scroll at all. It is the footer, and
@@ -27,8 +31,8 @@
 //     message arrives, when the box grows and when the keyboard comes up) unless you
 //     have scrolled up to read, in which case it leaves you where you are. The footer's
 //     box asks for the end itself when you focus it or send (`useScrollToEnd`).
-import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from "react";
-import { Platform, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from "react-native";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Platform, RefreshControl, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type Edge } from "react-native-safe-area-context";
 import { colors as palette, spacing } from "@pind/shared";
 import { Brand } from "./Brand";
@@ -69,6 +73,7 @@ export function AppScreen({
   scroll = true,
   footer,
   step,
+  onRefresh,
 }: {
   children?: ReactNode;
   edges?: Edge[];
@@ -79,6 +84,8 @@ export function AppScreen({
   scroll?: boolean;
   // A conversation's box: kept on the keyboard, outside the scroll (see above).
   footer?: ReactNode;
+  // Pull down to refresh (F4): read the screen again.
+  onRefresh?: () => Promise<unknown>;
 }) {
   const inTabs = useContext(InTabs);
   const edges: Edge[] = asked ?? (inTabs ? ["top"] : ["top", "bottom"]);
@@ -93,11 +100,19 @@ export function AppScreen({
       </SafeAreaView>
     );
   }
-  return <Page edges={edges} contentStyle={contentStyle} step={step}>{children}</Page>;
+  return <Page edges={edges} contentStyle={contentStyle} step={step} onRefresh={onRefresh}>{children}</Page>;
 }
 
-function Page({ children, edges, contentStyle, step }: { children?: ReactNode; edges: Edge[]; contentStyle?: StyleProp<ViewStyle>; step?: string | number | boolean }) {
+function Page({ children, edges, contentStyle, step, onRefresh }: { children?: ReactNode; edges: Edge[]; contentStyle?: StyleProp<ViewStyle>; step?: string | number | boolean; onRefresh?: () => Promise<unknown> }) {
   const ref = useRef<ScrollView>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const pulled = useCallback(() => {
+    if (!onRefresh) return;
+    setRefreshing(true);
+    void onRefresh()
+      .catch(() => undefined)
+      .finally(() => setRefreshing(false));
+  }, [onRefresh]);
   const { inset, room } = useKeyboardRoom(edges);
   const onScroll = useKeepInView(ref, inset);
   const toTop = useCallback(() => ref.current?.scrollTo({ y: 0, animated: false }), []);
@@ -114,6 +129,7 @@ function Page({ children, edges, contentStyle, step }: { children?: ReactNode; e
             keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "none"}
             onScroll={onScroll}
             scrollEventThrottle={64}
+            refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={pulled} tintColor={palette.textMuted} colors={[palette.accent]} /> : undefined}
           >
             <Brand />
             {children}

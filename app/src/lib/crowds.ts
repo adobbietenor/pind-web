@@ -121,14 +121,20 @@ export function viewOf(week: CityWeek, tab: TabValue, chips: string[]): CityView
 // session, or a session that never pinned, is an empty set — and nothing is created
 // (whoAmI reads the stored session; the anonymous user is only ever made at pin, A26).
 export async function myPinnedSlugs(): Promise<Set<string>> {
+  return new Set((await myPins()).keys());
+}
+
+// F3: the same read, with whether each pin is open to meeting — what the card needs to say
+// the count with you in it. Still only the person's own pins.
+export async function myPins(): Promise<Map<string, { open: boolean }>> {
   const read = await whoAmI();
-  if (read.state !== "in") return new Set();
+  if (read.state !== "in") return new Map();
   const db = supabase();
   const { data: me, error } = await db.from("people").select("id").eq("auth_user_id", read.userId).maybeSingle();
   if (error) throw error;
-  if (!me) return new Set();
-  const pins = await db.from("pins").select("gatherings(slug)").eq("person_id", me.id);
+  if (!me) return new Map();
+  const pins = await db.from("pins").select("open_to_meeting, gatherings(slug)").eq("person_id", me.id);
   if (pins.error) throw pins.error;
-  const rows = (pins.data ?? []) as unknown as { gatherings: { slug: string | null } | null }[];
-  return new Set(rows.flatMap((r) => (r.gatherings?.slug ? [r.gatherings.slug] : [])));
+  const rows = (pins.data ?? []) as unknown as { open_to_meeting: boolean; gatherings: { slug: string | null } | null }[];
+  return new Map(rows.flatMap((r) => (r.gatherings?.slug ? [[r.gatherings.slug, { open: r.open_to_meeting }] as const] : [])));
 }

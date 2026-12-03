@@ -1,24 +1,22 @@
-// A5 — Home: pick a city (M3.3c; Alex, 6 Oct 2026). Replaces M2.0's empty scaffold.
+// A5 — Home: the Crowds tab (M3.3c; Alex, 6 Oct 2026).
 //
-// Four cities from packages/shared's CITIES — the one list a city going live changes.
-// Toronto opens its list (/city/toronto, A6/A7); the others say "Coming soon" and do not
-// respond to a tap. **Pin'd never asks where you are** (H4): a picker is how you get to a
-// city, not your phone's location.
+// **F6 (Build 23 walk): while Toronto is the only live city, nobody picks it.** Crowds opens on
+// Toronto's events: this tab IS the live city's list (city/[slug].tsx's CityList), on the app
+// and on the web alike, and W1 never asked. The picker it replaced (four cities, three "Coming
+// soon") asked the same question every visit with one possible answer. When a second city goes
+// live, liveCity() throws and this tab needs the decision W1 does (most likely: the city you
+// were last in, remembered).
 //
-// Below it, setting up a profile now — optional. Skipped, nothing changes: the pin-time
-// prompt (A27) still asks for what it needs, exactly as before. Offered only to someone
-// without a permanent account, and it goes to the same sign-in Profile's own "Set up
+// At the foot of the list, setting up a profile now — optional (UI pass 1, 022). Skipped,
+// nothing changes: the pin-time prompt (A27) still asks for what it needs. Offered only to
+// someone without a permanent account, and it goes to the same sign-in Profile's own "Set up
 // your profile" uses.
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { CITIES, cityOpens, colors as palette, fonts, HOME_COPY, radius, spacing } from "@pind/shared";
-import { AppScreen } from "@/components/AppScreen";
+import { liveCity } from "@pind/shared";
 import { ProfileOffer } from "@/components/ProfileOffer";
-import { Body, Heading } from "@/components/ui";
 import { readProfile } from "@/lib/profile";
-import { Tap } from "@/components/Tap";
-import { Rise } from "@/components/Motion";
+import { CityList } from "./city/[slug]";
 
 export default function Home() {
   const router = useRouter();
@@ -40,63 +38,5 @@ export default function Home() {
     }, []),
   );
 
-  return (
-    <AppScreen edges={["top"]} contentStyle={{ flexGrow: 1 }}>
-      <Heading>{HOME_COPY.heading}</Heading>
-      <Body muted>{HOME_COPY.line}</Body>
-
-      <View style={styles.cities}>
-        {CITIES.map((c, i) => {
-          const opens = cityOpens(c.slug);
-          return (
-            <Rise key={c.slug} index={i}>
-            <Tap
-              feel="card"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !opens }}
-              accessibilityLabel={opens ? c.name : `${c.name}, ${HOME_COPY.comingSoon}`}
-              disabled={!opens}
-              onPress={() => router.push({ pathname: "/city/[slug]", params: { slug: c.slug } })}
-              style={({ pressed }) => [styles.city, !opens && styles.cityOff, pressed && opens && styles.cityPressed]}
-            >
-              <Text style={[styles.cityName, !opens && styles.cityNameOff]}>{c.name}</Text>
-              {opens ? <Text style={styles.chevron}>›</Text> : <Text style={styles.soon}>{HOME_COPY.comingSoon}</Text>}
-            </Tap>
-            </Rise>
-          );
-        })}
-      </View>
-
-      {offerProfile ? <ProfileOffer onSetUp={() => router.push("/sign-in")} /> : null}
-    </AppScreen>
-  );
+  return <CityList slug={liveCity().slug} footer={offerProfile ? <ProfileOffer onSetUp={() => router.push("/sign-in")} /> : null} />;
 }
-
-const styles = StyleSheet.create({
-  cities: { marginTop: spacing.lg, marginBottom: spacing.xl, gap: spacing.sm },
-  city: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: palette.accent,
-    borderRadius: radius.md,
-    backgroundColor: palette.surface,
-  },
-  cityPressed: { opacity: 0.8 },
-  cityOff: { borderColor: palette.border, backgroundColor: palette.background },
-  cityName: { fontFamily: fonts.headline, fontSize: 18, color: palette.text },
-  cityNameOff: { color: palette.textMuted },
-  chevron: { fontSize: 22, color: palette.text },
-  soon: { fontSize: 13, color: palette.textMuted },
-  profile: {
-    marginTop: spacing.xl,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: palette.border,
-    borderRadius: radius.md,
-    gap: spacing.xs,
-  },
-});

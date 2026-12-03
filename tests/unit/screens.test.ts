@@ -34,7 +34,8 @@ describe("Every app screen sits in the shared shell", () => {
   });
 
   it("S11 every screen draws its frame through AppScreen or Screen — so every one has the header", () => {
-    const own = screens.filter((s) => !/<AppScreen\b|<Screen\b/.test(s.source)).map((s) => s.path);
+    // F6: the Crowds tab draws the city list's own screen (CityList, which is AppScreen).
+    const own = screens.filter((s) => !/<AppScreen\b|<Screen\b|<CityList\b/.test(s.source)).map((s) => s.path);
     assert.deepEqual(own, [], "these screens draw no shared shell, so they have no header");
   });
 
@@ -424,22 +425,23 @@ describe("Sign out (A23; Alex, 10 Oct 2026)", () => {
 describe("'You're going' on the list (#3; A6/A7)", () => {
   const lib = readFileSync("app/src/lib/crowds.ts", "utf8");
   const list = readFileSync("app/src/app/(tabs)/city/[slug].tsx", "utf8");
-  const fn = lib.slice(lib.indexOf("export async function myPinnedSlugs"));
+  const fn = lib.slice(lib.indexOf("export async function myPins"));
 
   it("S35 the mark reads the person's own pins and nothing else — no RPC, no other table, no write", () => {
-    assert.ok(fn.length > 50, "myPinnedSlugs is not in lib/crowds.ts");
-    assert.match(fn, /from\("pins"\)\.select\("gatherings\(slug\)"\)\.eq\("person_id", me\.id\)/, "the pins read is not narrowed to the person's own");
-    assert.match(fn, /if \(read\.state !== "in"\) return new Set\(\)/, "no session must mean no marks, and no session made");
+    assert.ok(fn.length > 50, "myPins is not in lib/crowds.ts");
+    assert.match(fn, /from\("pins"\)\.select\("open_to_meeting, gatherings\(slug\)"\)\.eq\("person_id", me\.id\)/, "the pins read is not narrowed to the person's own");
+    assert.match(fn, /if \(read\.state !== "in"\) return new Map\(\)/, "no session must mean no marks, and no session made");
     const tables = [...fn.matchAll(/\.from\("([^"]+)"\)/g)].map((m) => m[1]);
     assert.deepEqual(tables, ["people", "pins"], "the mark reads a table beyond the person's own row and pins");
     assert.doesNotMatch(fn, /\.rpc\(|\.insert\(|\.update\(|\.upsert\(|\.delete\(|signInAnonymously/, "the mark calls something more than two reads");
   });
 
   it("S36 a card is marked from that read alone, with the shared words, and the count stays", () => {
-    assert.match(list, /myPinnedSlugs\(\)/, "the list does not ask whose pins these are");
+    assert.match(list, /myPins\(\)/, "the list does not ask whose pins these are");
     assert.match(list, /going=\{mine\.has\(g\.slug\)\}/, "a card is marked from something other than the person's own pins");
     assert.match(list, /\{going \? <Text style=\{styles\.going\}>\{HOME_COPY\.youreGoing\}<\/Text> : null\}/, "the mark does not use the shared words");
-    assert.match(list, /<Text style=\{styles\.tally\}>\{crowdLine\(g\)\}<\/Text>/, "the count line is gone from the card");
+    // F3: the count stays, said with you in it when you're going (youCardLine, C19).
+    assert.match(list, /<Text style=\{styles\.tally\}>\{youCardLine\(g, going\)\}<\/Text>/, "the count line is gone from the card");
     // A7: the crews badge is the only purple element on a row.
     const style = list.slice(list.indexOf("  going: {"), list.indexOf("\n", list.indexOf("  going: {")));
     assert.ok(style.length > 10, "the mark's style is not found");
@@ -451,18 +453,13 @@ describe("The header is the way home, on every screen that has one (#1)", () => 
   it("S37 the header is one link to the live city's list, and both shells draw it — so every screen's logo goes home", () => {
     const brand = readFileSync("app/src/components/Brand.tsx", "utf8");
     assert.match(brand, /accessibilityRole="link"/, "the header is not a link");
-    // homeList() is `/city/${liveCity().slug}` (K05); the header writes it in the router's typed form.
-    assert.match(
-      brand,
-      /const home = \{ pathname: "\/city\/\[slug\]", params: \{ slug: liveCity\(\)\.slug \} \} as const;/,
-      "the header does not go to the live city's list (29 Oct: the city picker was a dead end)",
-    );
+    // homeList() is the Crowds tab, which is the live city's list since F6 (K05).
+    assert.match(brand, /const home = homeList\(\) as "\/crowds";/, "the header does not go to the live city's list (29 Oct: the city picker was a dead end)");
     assert.match(
       brand,
       /if \(router\.canDismiss\(\)\) router\.dismissTo\(home\);\s*else router\.navigate\(home\);/,
       "the header does not go home both ways — dismissTo alone does nothing from a tab",
     );
-    assert.doesNotMatch(brand, /"\/crowds"/, "the header still goes to the city picker");
     assert.doesNotMatch(brand, /accessibilityRole="header"/, "the header is back to being a label");
     for (const shell of ["AppScreen", "Screen"]) {
       const src = readFileSync(`app/src/components/${shell}.tsx`, "utf8");
@@ -620,10 +617,11 @@ describe("One way to press, and motion that respects the person (the 'feel alive
     assert.ok(num("MOTION_MAX_MS") <= 250, "the motion budget grew past 250 ms");
     assert.ok(num("RISE_MS") <= num("MOTION_MAX_MS"), "an entrance is longer than the budget");
     assert.ok(num("RISE_MS") + num("STAGGER_MS") * num("STAGGER_MAX") <= num("MOTION_MAX_MS") + 20, "a staggered list takes longer than ~250 ms to land");
-    const tabs = read("app/(tabs)/_layout.tsx");
-    const tabMs = Number((tabs.match(/duration: (\d+)/) ?? [])[1]);
-    assert.ok(tabMs > 0 && tabMs <= num("MOTION_MAX_MS"), "the tab crossfade is missing or too slow");
-    assert.match(tabs, /animation: reduce \? "none" : "fade"/, "the tab switch fades even under Reduce Motion");
+    // The tab switch (F1): the tab fades itself in (TabScene), inside the budget, and not at all
+    // under Reduce Motion.
+    const tabMs = num("TAB_FADE_MS");
+    assert.ok(tabMs > 0 && tabMs <= num("MOTION_MAX_MS"), "the tab fade is missing or too slow");
+    assert.match(read("components/Motion.tsx"), /if \(!focused \|\| reduce\) \{\s*v\.stopAnimation\(\);\s*v\.setValue\(1\);/, "the tab switch fades even under Reduce Motion");
     assert.match(read("components/Tap.tsx"), /if \(reduce\) value\.setValue\(to\);/, "a press still animates under Reduce Motion");
     assert.match(read("components/Motion.tsx"), /const still = reduce \|\| !animate;/, "an entrance still animates under Reduce Motion");
     // Haptics are not motion: Reduce Motion must not silence them.

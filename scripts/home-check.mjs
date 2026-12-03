@@ -1,8 +1,8 @@
 // The app's home (M3.3c), walked in real headless Chrome as an iPhone, the way the other
 // checks walk their screens:
 //
-//   A5   four cities; Toronto opens; Vancouver, Calgary and Montreal say "Coming soon"
-//        and a tap on one goes nowhere
+//   A5   F6: Crowds opens on Toronto's events: nobody picks a city while one is live, so
+//        no picker and no "Coming soon"; /city/toronto is the same list from a link
 //   A6/7 Toronto's list is W1's list — the same gatherings this week, compared by name
 //        against the live pind.social page, read the same minute
 //   *    a card opens the app's crowd page (A8); "Set up my profile" opens sign-in
@@ -46,23 +46,15 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 2400, deviceScaleFactor: 2, mobile: true });
   await send("Emulation.setUserAgentOverride", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", platform: "iPhone" });
 
-  // A5 — the cities.
+  // A5 — Crowds is Toronto's list (F6): nobody picks it.
   await send("Page.navigate", { url: `${SITE}/crowds` });
-  step("A5 opens with its heading", await until(HOME_COPY.heading));
+  step("Crowds opens on Toronto's list", await until("This week's crowds"));
   const home = await body();
-  step("all four cities are listed", CITIES.every((c) => home.includes(c.name)));
-  step("three say 'Coming soon'", home.split(HOME_COPY.comingSoon).length - 1 === CITIES.filter((c) => !c.live).length);
-  for (const c of CITIES.filter((x) => !x.live)) {
-    await evaluate(`(() => { const e=[...document.querySelectorAll('[role=button]')].find(x=>x.innerText.includes(${JSON.stringify(c.name)})); e && e.click(); })()`);
-    await sleep(600);
-    step(`a tap on ${c.name} goes nowhere`, (await path()) === "/crowds");
-  }
-  step("profile setup is offered, optional", home.includes(PROFILE_OFFER.button));
-
-  // A6/A7 — Toronto's list is W1's list.
-  await click("Toronto");
-  for (let t = 0; t < 30 && (await path()) !== "/city/toronto"; t++) await sleep(500);
-  step("Toronto opens its list", (await path()) === "/city/toronto");
+  // Not "no other city named": a card can say "vs Montreal".
+  step("…with no city picker: no 'Coming soon'", !home.includes(HOME_COPY.comingSoon));
+  step("profile setup is offered, optional, at the foot", home.includes(PROFILE_OFFER.button));
+  await send("Page.navigate", { url: `${SITE}/city/toronto` });
+  step("/city/toronto still opens the same list from a link", (await path()) === "/city/toronto");
   step("the list loads", await until("This week's crowds"));
   await sleep(1500);
   const appNames = await evaluate(`[...document.querySelectorAll('[role=link]')].map(e => e.innerText.split("\\n")[1]?.trim()).filter(Boolean)`);
@@ -149,7 +141,7 @@ try {
   step("A8 has the header link home (#1)", await goHome());
   for (let t = 0; t < 30 && (await path()) !== HOME; t++) await sleep(500);
   if ((await path()) !== HOME) console.log(`  (the header landed on ${await path()})`);
-  step("…and it opens Toronto's list, not the city picker (#1)", await atHome());
+  step("…and it opens Toronto's list, the Crowds tab (#1, F6)", await atHome());
   await send("Page.navigate", { url: `${SITE}${crowdPath}` });
   for (let t = 0; t < 30 && !(await goHome()); t++) await sleep(500);
   for (let t = 0; t < 30 && (await path()) !== HOME; t++) await sleep(500);
@@ -166,10 +158,10 @@ try {
   await goHome();
   for (let t = 0; t < 30 && (await path()) !== HOME; t++) await sleep(500);
   step("from a tab (My Events), the header goes to Toronto's list (#1)", await atHome());
-  // The picker is still a tap away: the Crowds tab.
+  // The Crowds tab is Toronto's list (F6).
   await click("Crowds");
   for (let t = 0; t < 30 && (await path()) !== "/crowds"; t++) await sleep(500);
-  step("the Crowds tab still opens the city picker", (await path()) === "/crowds" && (await until(HOME_COPY.heading)));
+  step("the Crowds tab opens Toronto's list (F6)", (await path()) === "/crowds" && (await until("This week's crowds")));
 
   // Profile setup goes to sign-in, the same place Profile's own button goes.
   await send("Page.navigate", { url: `${SITE}/crowds` });

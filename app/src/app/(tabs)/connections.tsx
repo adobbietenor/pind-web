@@ -8,7 +8,7 @@
 // connection, only a gathering you are pinned to, one per pair per gathering, five a
 // day — and a block ends the connection on both sides.
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { A24_COPY, chatPreview, colors as palette, CONNECTIONS_COPY, fonts, ONE_ON_ONE_COPY, radius, spacing } from "@pind/shared";
@@ -27,6 +27,7 @@ import { Body, Button, Heading, Notice } from "@/components/ui";
 import { answerKeep, invite, inviteOptions, isFiveADay, myConnections, type Connection, type InviteOption } from "@/lib/after";
 import { failed, type Described } from "@/lib/errors";
 import { Rise } from "@/components/Motion";
+import { report } from "@/lib/sentry";
 
 const day = (iso: string) => new Intl.DateTimeFormat("en-CA", { weekday: "short", month: "short", day: "numeric" }).format(new Date(iso));
 
@@ -49,7 +50,7 @@ export default function Connections() {
       await answerSolo(proposalId, accept);
       void queryClient.invalidateQueries({ queryKey: REQUESTS_KEY });
       void queryClient.invalidateQueries({ queryKey: MY_CHATS_KEY });
-      refresh();
+      void refresh();
       // Accept opens the chat: the pair's one chat, made by the yes.
       const chat = accept ? await connectionWith(personId) : null;
       if (chat) router.push({ pathname: "/chat/[id]", params: { id: chat } });
@@ -60,18 +61,38 @@ export default function Connections() {
     }
   };
 
-  const refresh = useCallback(() => {
-    setTrouble(null);
-    myConnections()
-      .then(setList)
-      .catch((err) => {
-        setTrouble(failed("load your connections", err));
-        setList((l) => l ?? []);
-      });
+  // F1: the newest read wins. Every visit reads again, so fast tab switching left several
+  // reads in flight, and whichever came back LAST decided the screen: an older one that failed
+  // could put "We could not load your connections" over a list a newer one had just drawn. Now
+  // an answer from a superseded read is dropped; a failure is tried once more before it is
+  // said (the first one still goes to Sentry, so the cause is never lost); and a list already
+  // on screen stays on screen under the retry line.
+  const latest = useRef(0);
+  const refresh = useCallback(async () => {
+    const mine = ++latest.current;
+    const current = () => mine === latest.current;
+    try {
+      let got: Connection[];
+      try {
+        got = await myConnections();
+      } catch (first) {
+        report(first, "load your connections (first try)");
+        await new Promise((r) => setTimeout(r, 700));
+        if (!current()) return;
+        got = await myConnections();
+      }
+      if (!current()) return;
+      setTrouble(null);
+      setList(got);
+    } catch (err) {
+      if (!current()) return;
+      setTrouble(failed("load your connections", err));
+      setList((l) => l ?? []);
+    }
   }, []);
   useFocusEffect(
     useCallback(() => {
-      refresh();
+      void refresh();
       void requests.refetch();
     }, [refresh, requests.refetch]),
   );
@@ -83,7 +104,7 @@ export default function Connections() {
     try {
       await answerKeep(requestId, accept);
       void queryClient.invalidateQueries({ queryKey: REQUESTS_KEY });
-      refresh();
+      void refresh();
     } catch (err) {
       setAnswerRefusal({ id: requestId, says: failed("answer that", err).says });
     } finally {
@@ -119,10 +140,10 @@ export default function Connections() {
   };
 
   return (
-    <AppScreen>
-      <ReportBlockSheet target={a24} onClose={() => setA24(null)} onDone={() => refresh()} />
+    <AppScreen onRefresh={() => Promise.all([refresh(), requests.refetch()])}>
+      <ReportBlockSheet target={a24} onClose={() => setA24(null)} onDone={() => void refresh()} />
       <Heading>{CONNECTIONS_COPY.heading}</Heading>
-      {trouble ? <Trouble what={trouble} onRetry={refresh} /> : null}
+      {trouble ? <Trouble what={trouble} onRetry={() => void refresh()} /> : null}
       {waiting.length || keepWaiting.length ? (
         <>
           <Text style={styles.section}>{ONE_ON_ONE_COPY.requests}</Text>

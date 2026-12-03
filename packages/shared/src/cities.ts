@@ -40,8 +40,12 @@ export function liveCity(): CityChoice {
 // city beside three greyed out — every time. With a second live city this throws with
 // `liveCity`, and the header needs the same decision W1 does (most likely: the city
 // you were last in).
+//
+// F6 (Build 23 walk): the Crowds tab is now the live city's list, so home is that tab. liveCity()
+// still throws with a second live city, which is what makes this a decision then.
 export function homeList(): string {
-  return `/city/${liveCity().slug}`;
+  liveCity();
+  return "/crowds";
 }
 
 // A city can be opened only if it is live. A slug that is not in the list is never live.
@@ -64,7 +68,6 @@ export const PROFILE_OFFER = {
 
 export const HOME_COPY = {
   heading: "Find your crowd",
-  line: "Pick a city to see who's going to what this week.",
   comingSoon: "Coming soon",
   listEmpty: "Nothing listed in the next seven days yet.",
   // On a card the signed-in person has pinned (#3, Alex's words). The count stays.

@@ -235,18 +235,26 @@ export default function CrowdPage() {
   const [sheet, setSheet] = useState<SheetPerson | null>(null);
   const [allFaces, setAllFaces] = useState(false);
 
-  const refresh = useCallback(() => {
-    setTrouble(null);
-    load(slug)
-      .then(setView)
-      .catch((err) => {
-        setTrouble(failed("load this crowd", err));
-        setView((v) => v ?? null);
-      });
-  }, [slug]);
+  const refresh = useCallback(
+    () =>
+      load(slug)
+        .then((v) => {
+          setTrouble(null);
+          setView(v);
+        })
+        .catch((err) => {
+          setTrouble(failed("load this crowd", err));
+          setView((v) => v ?? null);
+        }),
+    [slug],
+  );
 
-  // Every visit, not once: the list changes as people say yes.
-  useFocusEffect(refresh);
+  // Every visit, not once: the list changes as people say yes. And pulled down (F4).
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+    }, [refresh]),
+  );
 
   // The night's "I'm here" (UI pass 1, 088): read for anyone pinned, from 3 hours before
   // the start to the effective end; here_now decides what each person may see.
@@ -335,7 +343,7 @@ export default function CrowdPage() {
   const lastNight = day(new Date(g.startsAt)) === day(new Date(Date.now() - 86_400_000));
 
   return (
-    <AppScreen>
+    <AppScreen onRefresh={() => Promise.all([refresh(), Promise.resolve(readSolo())])}>
       {/* UI pass 1 (088, 089): a tag over the title on the night and after it, and the
           line under it says when in those words. */}
       {ended || tonight ? <Text style={[styles.dayTag, ended && styles.dayTagEnded]}>{ended ? ENDED_COPY.endedTag : ENDED_COPY.tonightTag}</Text> : null}
@@ -355,7 +363,7 @@ export default function CrowdPage() {
             <Text style={styles.went}>{ENDED_COPY.went(view.going)}</Text>
           </View>
         ) : (
-        <Counters going={view.going} open={view.open} />
+        <Counters going={view.going} open={view.open} you={view.mine ? { going: true, open: view.mine.open } : undefined} />
         )}
         {countNext(view.open) ? <Body muted>{countNext(view.open)}</Body> : null}
         {view.mix ? <Body muted>{view.mix}</Body> : null}
