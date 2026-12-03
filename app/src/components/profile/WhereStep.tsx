@@ -18,7 +18,7 @@
 // a way to each (profileGaps, shared).
 //
 // **Tags are conversation handles, not match criteria** (spec A3): nothing sorts anyone.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { colors as palette, fonts, spacing, TAGS_MAXIMUM, TAGS_MINIMUM, TAGS_NEED_MORE } from "@pind/shared";
 import { useStepTop } from "@/components/AppScreen";
@@ -28,6 +28,7 @@ import { Trouble } from "@/components/Trouble";
 import { Body, Button, Heading } from "@/components/ui";
 import { failed, type Described } from "@/lib/errors";
 import { saveNeighbourhood } from "@/lib/profile";
+import { report } from "@/lib/sentry";
 import { saveTags } from "@/lib/tags";
 
 export interface WhereStepProps {
@@ -35,10 +36,18 @@ export interface WhereStepProps {
   neighbourhood: string | null;
   tags: Picked[];
   onDone: (saved: boolean) => void;
+  // F5: the screen holding this step can own its two pages, so its back arrow steps from the
+  // tags to the neighbourhood (both kept: each page holds what was picked) before it leaves.
+  page?: WherePage;
+  onPage?: (page: WherePage) => void;
 }
 
-export function WhereStep({ personId, neighbourhood, tags, onDone }: WhereStepProps) {
-  const [page, setPage] = useState<"where" | "tags">("where");
+export type WherePage = "where" | "tags";
+
+export function WhereStep({ personId, neighbourhood, tags, onDone, page: held, onPage }: WhereStepProps) {
+  const [own, setOwn] = useState<WherePage>("where");
+  const page = held ?? own;
+  const setPage = onPage ?? setOwn;
   // The tags open at the top, not where Next was on the first page (UI pass 1, round 2).
   useStepTop(page);
   const [hood, setHood] = useState<string | null>(neighbourhood);
@@ -61,16 +70,37 @@ export function WhereStep({ personId, neighbourhood, tags, onDone }: WhereStepPr
   };
   const saveHood = () => (hood !== neighbourhood ? saveNeighbourhood(personId, hood) : Promise.resolve());
 
+  // **F5: going back keeps the answers given.** Back one page (tags to neighbourhood) keeps this
+  // step on screen, picks and all. Back past it (to "A bit about you") takes it away, so what
+  // was picked here and not yet saved is saved as it goes: on the way back in, the step opens
+  // from what is saved, with the same neighbourhood and tags. Nothing is written when nothing
+  // changed, or once the step has finished by its own buttons.
+  const kept = useRef({ hood, picked, savedHood: neighbourhood, savedTags: tags.map((t) => t.slug).sort().join(), finished: false });
+  kept.current.hood = hood;
+  kept.current.picked = picked;
+  useEffect(
+    () => () => {
+      const h = kept.current;
+      if (h.finished) return;
+      if (h.hood !== h.savedHood) void saveNeighbourhood(personId, h.hood).catch((err) => report(err, "keep the neighbourhood on back"));
+      if (h.picked.map((t) => t.slug).sort().join() !== h.savedTags) void saveTags(personId, h.picked).catch((err) => report(err, "keep the tags on back"));
+    },
+    [personId],
+  );
+
   const next = () => run("save your neighbourhood", async () => {
     await saveHood();
+    kept.current.savedHood = hood;
     setPage("tags");
   });
   const skipWhere = () => run("save your neighbourhood", async () => {
     await saveHood();
+    kept.current.finished = true;
     onDone(false);
   });
   const save = () => run("save that", async () => {
     await saveTags(personId, picked);
+    kept.current.finished = true;
     onDone(true);
   });
 

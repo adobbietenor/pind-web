@@ -37,7 +37,7 @@ import {
 } from "@pind/shared";
 import { AppScreen } from "@/components/AppScreen";
 import { IdentityStep } from "@/components/profile/IdentityStep";
-import { WhereStep } from "@/components/profile/WhereStep";
+import { WhereStep, type WherePage } from "@/components/profile/WhereStep";
 import { YouStep } from "@/components/profile/YouStep";
 import type { Picked } from "@/components/TagPicker";
 import { AlreadyOnPind } from "@/components/AlreadyOnPind";
@@ -59,6 +59,9 @@ const SITE = process.env.EXPO_PUBLIC_SITE_URL || "https://pind.social";
 // path's person gets the 1-on-1 switch too, the same one Settings has. Nothing on it is
 // required; Done goes on to A9.
 type Step = "loading" | OptInStep | "removed" | "lost" | "meet";
+// The steps a person moves through, which back walks (F5).
+const SHOWN: Step[] = ["you", "where", "identity", "safety", "meet"];
+const ORDER: Record<string, number> = { you: 0, where: 1, "where:tags": 2, identity: 3, safety: 4, meet: 5 };
 
 // Why there is nothing here to fill in — never a blank page (M3.2 walk: after a merge
 // into an account that is not a tester, the test crowd vanished and A27 showed only its
@@ -144,6 +147,19 @@ export default function OptIn() {
   const [accepted, setAccepted] = useState(false);
   const [trouble, setTrouble] = useState<Described | null>(null);
   const [busy, setBusy] = useState(false);
+  // F5 (Build 23 walk): a back arrow on every step, keeping the answers given. The steps shown
+  // on this visit, in order ("where" and its tags page are two), and back walks them. Each step
+  // opens from what is saved (the name, the photo, the neighbourhood, the tags; a date of birth
+  // and gender once given are not asked again), so going back shows the answers, and the step's
+  // own button carries on from there. The sign-in step is skipped once the account is
+  // permanent: there is nothing left to do on it. Back from the first step, or from the last
+  // ("How do you want to meet?", after the pin has opened), leaves to the crowd page.
+  const [wherePage, setWherePage] = useState<WherePage>("where");
+  const [trail, setTrail] = useState<string[]>([]);
+  // The steps backed out of, nearest last: going forward again revisits them in order (each
+  // opening from what is saved), unless the gate needs an earlier step first.
+  const [ahead, setAhead] = useState<string[]>([]);
+  const here = step === "where" && wherePage === "tags" ? "where:tags" : step;
 
   // Read, then choose the step. `skipDone` lets a step that just finished count before
   // its state update lands.
@@ -158,6 +174,7 @@ export default function OptIn() {
       }
       setMine(next);
       setLost(null);
+      setWherePage("where");
       const done = opts.whereNow || whereDone || whereComplete({ neighbourhood: next.neighbourhood, tagCount: next.tags.length });
       setStep(nextOptInStep({ ...next, whereDone: done }));
       return next;
@@ -187,10 +204,27 @@ export default function OptIn() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // F5: each step shown is added to the trail back walks.
+  useEffect(() => {
+    if (!SHOWN.includes(step)) return;
+    setTrail((t) => (t[t.length - 1] === here ? t : [...t, here]));
+    setAhead((a) => (a.includes(here) ? a.filter((x) => x !== here) : a));
+  }, [here, step]);
+
   const afterStep = (opts: { whereNow?: boolean } = {}) => {
     setWhy(null);
     setTrouble(null);
-    advance(opts).catch((err) => {
+    advance(opts)
+      .then((now) => {
+        const to = ahead[ahead.length - 1];
+        if (!now || !to) return;
+        const gate = nextOptInStep({ ...now, whereDone: true });
+        if ((ORDER[gate] ?? 0) < (ORDER[to] ?? 0) || (to === "identity" && now.permanent)) return;
+        setAhead(ahead.slice(0, -1));
+        setWherePage(to === "where:tags" ? "tags" : "where");
+        setStep(to === "where:tags" ? "where" : (to as Step));
+      })
+      .catch((err) => {
       report(err, "A27 next step");
       setLost("failed");
       setStep("lost");
@@ -210,6 +244,7 @@ export default function OptIn() {
     const need = optInMissing(fresh);
     setMine(fresh);
     setWhy(need.says);
+    setWherePage("where");
     setStep(need.step);
   };
 
@@ -261,9 +296,30 @@ export default function OptIn() {
     }
   };
 
+  const leave = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace(`/crowd/${slug}`);
+  };
+  const goBack = () => {
+    setWhy(null);
+    setTrouble(null);
+    if (signInFirst) return setSignInFirst(false);
+    if (step === "meet") return leave();
+    for (let i = trail.length - 2; i >= 0; i--) {
+      const at = trail[i]!;
+      if (at === here || (at === "identity" && mine?.permanent)) continue;
+      setTrail(trail.slice(0, i + 1));
+      setAhead([...ahead, ...trail.slice(i + 1).reverse().filter((x) => x !== "identity" || !mine?.permanent)]);
+      setWherePage(at === "where:tags" ? "tags" : "where");
+      setStep(at === "where:tags" ? "where" : (at as Step));
+      return;
+    }
+    leave();
+  };
+
   if (step === "loading") {
     return (
-      <AppScreen scroll={false}>
+      <AppScreen scroll={false} onBack={leave}>
         <ActivityIndicator style={{ marginTop: spacing.xl }} color={palette.textMuted} />
       </AppScreen>
     );
@@ -271,7 +327,7 @@ export default function OptIn() {
 
   if (step === "removed") {
     return (
-      <AppScreen step={step}>
+      <AppScreen step={step} onBack={leave}>
         <Heading>{OPTIN_COPY.heading}</Heading>
         <Body>{OPTIN_COPY.under19Removed}</Body>
       </AppScreen>
@@ -279,7 +335,7 @@ export default function OptIn() {
   }
 
   return (
-    <AppScreen step={step}>
+    <AppScreen step={here + (signInFirst ? ":signin" : "")} onBack={goBack}>
       {step !== "where" && step !== "meet" ? <Heading>{step === "identity" ? OPTIN_COPY.contactHeading : step === "safety" ? OPTIN_COPY.safetyHeading : OPTIN_COPY.heading}</Heading> : null}
       {step !== "where" && step !== "meet" ? (
         <View style={{ marginBottom: spacing.lg }}>
@@ -357,6 +413,8 @@ export default function OptIn() {
           personId={mine.personId}
           neighbourhood={mine.neighbourhood}
           tags={mine.tags}
+          page={wherePage}
+          onPage={setWherePage}
           onDone={(saved) => {
             if (!saved) rememberSkip(slug);
             setWhereDone(true);

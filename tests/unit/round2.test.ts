@@ -483,3 +483,31 @@ describe("pin'd, and no em dashes (F11)", () => {
     assert.doesNotMatch(settings + read("app/(tabs)/me.tsx"), /Never the open list|no other way to be/);
   });
 });
+
+// F5 (Build 23 walk): back from an event to the list you came from, as you left it (an arrow,
+// and on iOS the edge swipe), and a back arrow on every step of profile setup.
+describe("The way back (F5)", () => {
+  it("S76 A9 offers back on every shape of the page; every setup step has an arrow; the swipe keeps the motion rules", () => {
+    const a9 = read("app/(tabs)/crowd/[slug].tsx");
+    const shapes = a9.match(/<AppScreen\b[^>]*>/g) ?? [];
+    assert.ok(shapes.length >= 3, `S76 sees ${shapes.length} AppScreens in A9`);
+    for (const tag of shapes) assert.match(tag, /onBack=\{goBack\}/, `an A9 shape with no way back: ${tag}`);
+    assert.match(a9, /if \(router\.canGoBack\(\)\) router\.back\(\);\s*else router\.navigate\(homeList\(\)/, "A9's back is not the tab history, with the list when opened cold");
+    for (const f of ["app/(onboarding)/sign-in.tsx", "app/(onboarding)/you.tsx", "app/(onboarding)/where.tsx", "app/opt-in/[slug].tsx"]) {
+      const tags = read(f).match(/<AppScreen\b[^>]*>/g) ?? [];
+      assert.ok(tags.length > 0, `S76 cannot read ${f}`);
+      for (const tag of tags) assert.match(tag, /onBack=/, `${f}: a step with no back arrow: ${tag}`);
+    }
+    assert.match(read("app/(onboarding)/you.tsx"), /router\.push\("\/where"\)/, "A2 replaces itself, so back from A3 cannot return to the filled form");
+    const screen = read("components/AppScreen.tsx");
+    assert.match(screen, /const swipe = onBack && inTabs && Platform\.OS === "ios";/, "the edge swipe is not limited to tab screens on iOS");
+    assert.match(read("components/BackArrow.tsx"), /<Tap accessibilityRole="button" accessibilityLabel="Back"/, "the arrow is not a Tap named Back");
+    const motion = read("components/Motion.tsx");
+    const swipe = motion.slice(motion.indexOf("export function EdgeSwipeBack"));
+    assert.ok(swipe.length > 200, "S76 cannot find EdgeSwipeBack");
+    assert.match(swipe, /if \(!reduce\) x\.setValue/, "the page follows the finger under Reduce Motion");
+    assert.match(swipe, /if \(reduce\) return done\(\);/, "under Reduce Motion the swipe animates");
+    const ms = Number((read("lib/motion.ts").match(/export const SWIPE_BACK_MS = (\d+)/) ?? [])[1]);
+    assert.ok(ms > 0 && ms <= 250, `the swipe takes ${ms} ms`);
+  });
+});

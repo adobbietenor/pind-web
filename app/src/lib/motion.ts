@@ -35,6 +35,10 @@ export const EASE_OUT = Easing.out(Easing.cubic);
 // (components/Motion.tsx, TabScene). Never from 0: an interrupted fade is still a visible tab.
 export const TAB_FADE_MS = 150;
 export const TAB_FADE_FROM = 0.5;
+// F5: swipe back from an event (EdgeSwipeBack): the drag starts this close to the left edge,
+// and the slide out (or back) takes this long.
+export const SWIPE_BACK_EDGE = 24;
+export const SWIPE_BACK_MS = 200;
 // Animated's native driver on the phone; on the web there is none.
 export const NATIVE_DRIVER = Platform.OS !== "web";
 

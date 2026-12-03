@@ -63,7 +63,7 @@ export default function SignIn() {
   }, []);
 
   return (
-    <AppScreen edges={["top", "bottom"]}>
+    <AppScreen edges={["top", "bottom"]} onBack={() => (router.canGoBack() ? router.back() : router.replace("/crowds"))}>
       <Heading>{ONE_LINER}</Heading>
       <View style={styles.positioning}>
         {A1_POSITIONING.map((line) => (

@@ -305,6 +305,21 @@ async function walk(kind) {
       await sleep(300);
       step("the live count says how many of ten", (await body()).includes(`${TAGS.length} of 10`));
       await snap("a27-tags");
+      // F5: a back arrow on every step, keeping the answers given. Back from the tags is the
+      // neighbourhood; back again is "you", with the name kept and the date of birth not asked
+      // again (it is saved). Then forward: the neighbourhood and the tags are still picked.
+      const back = () => evaluate(`(() => { const e = [...document.querySelectorAll('[aria-label="Back"]')].find((x) => x.getBoundingClientRect().height > 0); if (!e) return false; e.click(); return true; })()`);
+      step("F5: the tags step has a back arrow", await back());
+      step("F5: back from the tags is the neighbourhood", await until("Where in the city?"));
+      step("F5: back again is 'you'", (await back()) && (await until(OPTIN_COPY.heading)));
+      await sleep(1000);
+      const again = await body();
+      step("F5: 'you' keeps the name and does not ask the date of birth again", (await evaluate(`[...document.querySelectorAll('input')][0]?.value`)) === "Walker" && !again.includes("Date of birth"));
+      await click("Next");
+      step("F5: forward again is 'where'", await until("Where in the city?", 20000));
+      await sleep(1500);
+      await click("Next");
+      step("F5: the tags picked before going back are still picked", (await until("A few things to say")) && (await sleep(800), (await body()).includes(`${TAGS.length} of 10`)));
       await click("Next");
     }
 

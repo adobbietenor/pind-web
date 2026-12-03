@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator } from "react-native";
 import { colors as palette, Said, spacing } from "@pind/shared";
 import { AppScreen } from "@/components/AppScreen";
-import { WhereStep } from "@/components/profile/WhereStep";
+import { WhereStep, type WherePage } from "@/components/profile/WhereStep";
 import { Trouble } from "@/components/Trouble";
 import { failed, type Described } from "@/lib/errors";
 import { readProfile } from "@/lib/profile";
@@ -18,6 +18,14 @@ import type { Picked } from "@/components/TagPicker";
 
 export default function Where() {
   const router = useRouter();
+  // F5: back steps from the tags to the neighbourhood, then to "A bit about you", which is
+  // still there under this screen with everything as it was filled.
+  const [page, setPage] = useState<WherePage>("where");
+  const goBack = () => {
+    if (page === "tags") return setPage("where");
+    if (router.canGoBack()) router.back();
+    else router.replace("/crowds");
+  };
   const [person, setPerson] = useState<{ id: string; neighbourhood: string | null; tags: Picked[] } | null>(null);
   const [trouble, setTrouble] = useState<Described | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -40,13 +48,21 @@ export default function Where() {
   }, [attempt]);
 
   return (
-    <AppScreen edges={["top", "bottom"]}>
+    <AppScreen edges={["top", "bottom"]} onBack={goBack} step={page}>
       {trouble ? (
         <Trouble what={trouble} onRetry={() => setAttempt((n) => n + 1)} />
       ) : !person ? (
         <ActivityIndicator style={{ marginTop: spacing.xl }} color={palette.textMuted} />
       ) : (
-        <WhereStep personId={person.id} neighbourhood={person.neighbourhood} tags={person.tags} onDone={() => router.replace("/crowds")} />
+        <WhereStep
+          personId={person.id}
+          neighbourhood={person.neighbourhood}
+          tags={person.tags}
+          page={page}
+          onPage={setPage}
+          // Home the way the header goes (Brand): "A bit about you" is under this one now.
+          onDone={() => (router.canDismiss() ? router.dismissTo("/crowds") : router.replace("/crowds"))}
+        />
       )}
     </AppScreen>
   );

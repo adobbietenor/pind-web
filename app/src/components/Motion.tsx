@@ -7,9 +7,9 @@
 //   * Arrive — a new message slides in from its own side: mine from the right, theirs from
 //     the left.
 import { useIsFocused } from "expo-router";
-import { useEffect, useRef, type ReactNode } from "react";
-import { Animated, type StyleProp, type ViewStyle } from "react-native";
-import { EASE_OUT, NATIVE_DRIVER, RISE_MS, RISE_PX, STAGGER_MAX, STAGGER_MS, TAB_FADE_FROM, TAB_FADE_MS, useReduceMotion } from "@/lib/motion";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { Animated, PanResponder, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
+import { EASE_OUT, NATIVE_DRIVER, RISE_MS, RISE_PX, STAGGER_MAX, STAGGER_MS, SWIPE_BACK_EDGE, SWIPE_BACK_MS, TAB_FADE_FROM, TAB_FADE_MS, useReduceMotion } from "@/lib/motion";
 
 // F1 (#19, the black screen after fast tab switches, iOS with Reduce Motion off).
 //
@@ -101,6 +101,50 @@ export function Arrive({ fromRight, animate, children }: { fromRight: boolean; a
     <Animated.View
       style={{ opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [fromRight ? 16 : -16, 0] }) }] }}
     >
+      {children}
+    </Animated.View>
+  );
+}
+
+// **F5 (Build 23 walk): swipe back from an event, on iOS, inside the tabs.** A stacked screen
+// has the phone's own gesture; an event (A9) lives inside the tabs, so it has none, and Alex
+// swiped and nothing happened. A drag that starts at the left edge and travels right moves
+// the page with the finger; let go past a third of the width (or flicked), it slides out and
+// goes back, otherwise it settles. JavaScript driver, at most 250 ms; under Reduce Motion the
+// page does not move, and the same release goes back at once.
+export function EdgeSwipeBack({ onBack, children }: { onBack: () => void; children: ReactNode }) {
+  const reduce = useReduceMotion();
+  const { width } = useWindowDimensions();
+  const x = useRef(new Animated.Value(0)).current;
+  const back = useRef(onBack);
+  back.current = onBack;
+  const responder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_e, g) => g.x0 <= SWIPE_BACK_EDGE && g.dx > 8 && Math.abs(g.dy) < g.dx,
+        onPanResponderMove: (_e, g) => {
+          if (!reduce) x.setValue(Math.max(0, g.dx));
+        },
+        onPanResponderRelease: (_e, g) => {
+          if (!(g.dx > width / 3 || (g.dx > 30 && g.vx > 0.5))) {
+            if (reduce) x.setValue(0);
+            else Animated.timing(x, { toValue: 0, duration: SWIPE_BACK_MS, easing: EASE_OUT, useNativeDriver: false }).start();
+            return;
+          }
+          const done = () => {
+            back.current();
+            // Back at rest once the list is in front, so the page is drawn next time it opens.
+            setTimeout(() => x.setValue(0), SWIPE_BACK_MS);
+          };
+          if (reduce) return done();
+          Animated.timing(x, { toValue: width, duration: SWIPE_BACK_MS, easing: EASE_OUT, useNativeDriver: false }).start(done);
+        },
+        onPanResponderTerminate: () => x.setValue(0),
+      }),
+    [reduce, width, x],
+  );
+  return (
+    <Animated.View style={{ flex: 1, transform: [{ translateX: x }] }} {...responder.panHandlers}>
       {children}
     </Animated.View>
   );

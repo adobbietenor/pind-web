@@ -39,6 +39,7 @@ import {
   ROOM_COPY,
   effectiveEnd,
   fonts,
+  homeList,
   NEIGHBOURHOODS,
   QUICKPIN_COPY,
   radius,
@@ -229,6 +230,14 @@ async function load(slug: string): Promise<View9 | null> {
 export default function CrowdPage() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
+  // F5 (Build 23 walk): back to the list you came from, as you left it. The tabs go back through
+  // their history (backBehavior "history"), and a list stays mounted while an event is in front,
+  // so its scroll position is where you left it. Opened cold from a link, there is nothing to go
+  // back to, so it goes to the list. The arrow, and on iOS the edge swipe (AppScreen).
+  const goBack = useCallback(() => {
+    if (router.canGoBack()) router.back();
+    else router.navigate(homeList() as "/crowds");
+  }, [router]);
   const [view, setView] = useState<View9 | null | undefined>(undefined);
   const [trouble, setTrouble] = useState<Described | null>(null);
   const [busy, setBusy] = useState(false);
@@ -319,7 +328,7 @@ export default function CrowdPage() {
 
   if (view === undefined) {
     return (
-      <AppScreen scroll={false}>
+      <AppScreen scroll={false} onBack={goBack}>
         <ActivityIndicator style={{ marginTop: spacing.xl }} color={palette.textMuted} />
       </AppScreen>
     );
@@ -327,7 +336,7 @@ export default function CrowdPage() {
 
   if (view === null) {
     return (
-      <AppScreen>
+      <AppScreen onBack={goBack}>
         <Heading>Not on pin'd</Heading>
         {trouble ? <Trouble what={trouble} onRetry={refresh} /> : <Body muted>That crowd is not on pin'd, or it has finished.</Body>}
       </AppScreen>
@@ -343,7 +352,7 @@ export default function CrowdPage() {
   const lastNight = day(new Date(g.startsAt)) === day(new Date(Date.now() - 86_400_000));
 
   return (
-    <AppScreen onRefresh={() => Promise.all([refresh(), Promise.resolve(readSolo())])}>
+    <AppScreen onBack={goBack} onRefresh={() => Promise.all([refresh(), Promise.resolve(readSolo())])}>
       {/* UI pass 1 (088, 089): a tag over the title on the night and after it, and the
           line under it says when in those words. */}
       {ended || tonight ? <Text style={[styles.dayTag, ended && styles.dayTagEnded]}>{ended ? ENDED_COPY.endedTag : ENDED_COPY.tonightTag}</Text> : null}

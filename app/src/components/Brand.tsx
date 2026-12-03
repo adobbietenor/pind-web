@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { StyleSheet } from "react-native";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import { homeList, MARK, WORDMARK } from "@pind/shared";
 import { Tap } from "./Tap";
 
@@ -28,10 +28,10 @@ import { Tap } from "./Tap";
 // above the tabs with the tabs below, it steps back to them (`dismissTo`), so home is
 // never pushed on top of itself; from a tab, or a page opened cold from a link, there is
 // nothing to step back through and `dismissTo` does nothing, so it goes there instead.
-export function Brand() {
+export function Brand({ style }: { style?: StyleProp<ViewStyle> } = {}) {
   return (
     <Tap
-      style={styles.row}
+      style={[styles.row, style]}
       accessibilityRole="link"
       accessibilityLabel="pin'd, home"
       onPress={() => {

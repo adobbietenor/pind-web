@@ -23,6 +23,9 @@ import { supabase } from "@/lib/supabase";
 // that arrives with the URL, and sending a returning person home.
 export default function You() {
   const router = useRouter();
+  // F5: back from the first step after signing in leaves setup; signed in already, there is
+  // nothing to go back to on the sign-in step, and Profile offers the rest whenever you like.
+  const leaveSetup = () => (router.canGoBack() ? router.back() : router.replace("/crowds"));
   // **This screen is where an OAuth sign-in lands**, and the session arrives WITH the
   // URL rather than before it. Until M3.1 the screen assumed a session was already
   // there and, when it was not, told the person it had EXPIRED — which was both wrong
@@ -106,7 +109,7 @@ export default function You() {
 
   if (checkTrouble) {
     return (
-      <AppScreen edges={["top", "bottom"]}>
+      <AppScreen edges={["top", "bottom"]} onBack={leaveSetup}>
         <Heading>A bit about you</Heading>
         <Trouble what={checkTrouble} onRetry={() => setAttempt((n) => n + 1)} />
       </AppScreen>
@@ -115,7 +118,7 @@ export default function You() {
 
   if (auth === "waiting" || (auth === "ready" && !known)) {
     return (
-      <AppScreen edges={["top", "bottom"]}>
+      <AppScreen edges={["top", "bottom"]} onBack={leaveSetup}>
         <Heading>Finishing your sign-in</Heading>
           <ActivityIndicator style={{ marginTop: spacing.lg }} color={palette.textMuted} />
         </AppScreen>
@@ -124,7 +127,7 @@ export default function You() {
 
   if (auth === "none") {
     return (
-      <AppScreen edges={["top", "bottom"]}>
+      <AppScreen edges={["top", "bottom"]} onBack={leaveSetup}>
         <Heading>That sign-in did not come back</Heading>
           <View style={{ marginBottom: spacing.lg }}>
             <Body muted>
@@ -137,7 +140,7 @@ export default function You() {
   }
 
   return (
-    <AppScreen edges={["top", "bottom"]}>
+    <AppScreen edges={["top", "bottom"]} onBack={leaveSetup}>
       <Heading>{OPTIN_COPY.heading}</Heading>
       <View style={{ marginBottom: spacing.lg }}>
         <Body muted>{OPTIN_COPY.lede}</Body>
@@ -152,7 +155,8 @@ export default function You() {
         continueLabel="Next"
         onSaved={({ photo }) => {
           track("profile_created", { photo });
-          router.replace("/where");
+          // Pushed, not replaced (F5): back from "where" returns to this form as it was filled.
+          router.push("/where");
         }}
       />
     </AppScreen>

@@ -35,7 +35,9 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Platform, RefreshControl, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type Edge } from "react-native-safe-area-context";
 import { colors as palette, spacing } from "@pind/shared";
+import { BackArrow } from "./BackArrow";
 import { Brand } from "./Brand";
+import { EdgeSwipeBack } from "./Motion";
 import { useKeepInView, useKeyboardInset } from "./keyboard";
 
 // Within this of the end counts as "at the end": reading the last message, not history.
@@ -74,6 +76,7 @@ export function AppScreen({
   footer,
   step,
   onRefresh,
+  onBack,
 }: {
   children?: ReactNode;
   edges?: Edge[];
@@ -86,21 +89,39 @@ export function AppScreen({
   footer?: ReactNode;
   // Pull down to refresh (F4): read the screen again.
   onRefresh?: () => Promise<unknown>;
+  // F5: a back arrow before the header, and inside the tabs on iOS the edge swipe too.
+  onBack?: () => void;
 }) {
   const inTabs = useContext(InTabs);
   const edges: Edge[] = asked ?? (inTabs ? ["top"] : ["top", "bottom"]);
-  if (footer && scroll) return <Conversation edges={edges} contentStyle={contentStyle} footer={footer}>{children}</Conversation>;
-  if (!scroll) {
-    return (
+  let screen: ReactNode;
+  if (footer && scroll) screen = <Conversation edges={edges} contentStyle={contentStyle} footer={footer}>{children}</Conversation>;
+  else if (!scroll) {
+    screen = (
       <SafeAreaView edges={edges} style={styles.root}>
         <View style={[styles.body, contentStyle]}>
-          <Brand />
+          <Header />
           {children}
         </View>
       </SafeAreaView>
     );
-  }
-  return <Page edges={edges} contentStyle={contentStyle} step={step} onRefresh={onRefresh}>{children}</Page>;
+  } else screen = <Page edges={edges} contentStyle={contentStyle} step={step} onRefresh={onRefresh}>{children}</Page>;
+  // A stacked screen has the phone's own swipe; a screen inside the tabs has none (F5).
+  const swipe = onBack && inTabs && Platform.OS === "ios";
+  return <GoBack.Provider value={onBack}>{swipe ? <EdgeSwipeBack onBack={onBack}>{screen}</EdgeSwipeBack> : screen}</GoBack.Provider>;
+}
+
+// F5: the screen's way back, if it has one, drawn before the header on every shape of screen.
+const GoBack = createContext<(() => void) | undefined>(undefined);
+function Header() {
+  const onBack = useContext(GoBack);
+  if (!onBack) return <Brand />;
+  return (
+    <View style={styles.header}>
+      <BackArrow onPress={onBack} />
+      <Brand style={styles.headerBrand} />
+    </View>
+  );
 }
 
 function Page({ children, edges, contentStyle, step, onRefresh }: { children?: ReactNode; edges: Edge[]; contentStyle?: StyleProp<ViewStyle>; step?: string | number | boolean; onRefresh?: () => Promise<unknown> }) {
@@ -131,7 +152,7 @@ function Page({ children, edges, contentStyle, step, onRefresh }: { children?: R
             scrollEventThrottle={64}
             refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={pulled} tintColor={palette.textMuted} colors={[palette.accent]} /> : undefined}
           >
-            <Brand />
+            <Header />
             {children}
           </ScrollView>
         </View>
@@ -183,7 +204,7 @@ function Conversation({ children, edges, contentStyle, footer }: { children?: Re
             onContentSizeChange={follow}
             onLayout={follow}
           >
-            <Brand />
+            <Header />
             {children}
           </ScrollView>
           <View style={styles.footer}>{footer}</View>
@@ -195,6 +216,8 @@ function Conversation({ children, edges, contentStyle, footer }: { children?: Re
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.background },
+  header: { flexDirection: "row", alignItems: "center", marginBottom: 16, marginTop: -10 },
+  headerBrand: { flex: 1, marginBottom: 0 },
   fill: { flex: 1 },
   // Room under the last field, so the keyboard has something to scroll it clear of.
   body: { padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl * 2 },
