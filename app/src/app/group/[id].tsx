@@ -39,7 +39,6 @@ import { SquadForm } from "@/components/SquadForm";
 import { editSquad } from "@/lib/squads";
 import { Composer } from "@/components/Composer";
 import { GetTheApp } from "@/components/GetTheApp";
-import { SoloPlace } from "@/components/SoloPlace";
 import { ImHere } from "@/components/ImHere";
 import { Sheet } from "@/components/Sheet";
 import { isPutAway, putAway } from "@/lib/putaway";
@@ -194,7 +193,6 @@ export default function Group() {
   const [focused, setFocused] = useState(false);
   // The header's ••• sheet, the 1-on-1's place sheet, and the night's row put away with "Later".
   const [menu, setMenu] = useState(false);
-  const [placeOpen, setPlaceOpen] = useState(false);
   // A24 on someone in this squad (H9): from the ••• sheet's list of people.
   const [a24, setA24] = useState<ReportTarget | null>(null);
   const [laterHidden, setLaterHidden] = useState<boolean | null>(null);
@@ -338,7 +336,7 @@ export default function Group() {
             {view.solo ? SOLO_COPY.planHeading(names[0] ?? "") : view.squad ? view.squad.name : GROUP_COPY.heading}
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
-            {[view.squad ? SQUAD_COPY.headerLine(view.members.length, view.gathering.name) : view.gathering.name, planText].filter(Boolean).join(" · ")}
+            {[view.squad ? SQUAD_COPY.headerLine(view.members.length, view.gathering.name) : view.gathering.name, view.squad ? null : planText].filter(Boolean).join(" · ")}
           </Text>
         </View>
         <Tap accessibilityRole="button" accessibilityLabel={GROUP_COPY.more} onPress={() => setMenu(true)} style={styles.more}>
@@ -380,19 +378,15 @@ export default function Group() {
             void putAway(`arrived.${view.id}`);
           }}
         />
-      ) : view.solo && ["forming", "spot_set", "live"].includes(view.state) ? (
-        <SoloPlace crewId={view.id} spots={view.spots} spotId={view.plan.spotId} atEvent={view.plan.atEvent} timeNote={view.plan.timeNote} onChanged={refresh} open={placeOpen} onOpenChange={setPlaceOpen} />
-      ) : view.squad ? (
-        <Tap accessibilityRole="button" onPress={() => setEditing(true)} style={styles.line}>
+      ) : view.squad && planText ? (
+        // F7 (Build 23 walk): a squad's place and time, as it was started with them, are one grey
+        // line, and only when one is set. No "No plan yet", nothing to tap: a squad never needs a
+        // place or a time to be joined, to chat or to carry on (start_squad, join_squad and
+        // crew_messages_post_members never read them). Editing stays in the ••• sheet.
+        <View style={styles.line}>
           <Icon name="pin" size={16} color={palette.textMuted} />
-          <Text style={[styles.lineText, { flex: 1 }]} numberOfLines={1}>{planText || SQUAD_FORM_COPY.noPlan}</Text>
-          <Text style={styles.editLink}>{SQUAD_FORM_COPY.edit}</Text>
-        </Tap>
-      ) : null}
-      {/* On the night the place line gives way to "I've arrived": the 1-on-1's place is still
-          one tap away, from the header's sheet. */}
-      {view.solo && night && me && laterHidden === false ? (
-        <SoloPlace crewId={view.id} spots={view.spots} spotId={view.plan.spotId} atEvent={view.plan.atEvent} timeNote={view.plan.timeNote} onChanged={refresh} open={placeOpen} onOpenChange={setPlaceOpen} row={false} />
+          <Text style={[styles.lineText, { flex: 1 }]} numberOfLines={1}>{planText}</Text>
+        </View>
       ) : null}
 
       {editing && view.squad ? (
@@ -475,16 +469,6 @@ export default function Group() {
               setMenu(false);
               // iOS shows one Modal at a time: the form waits for this sheet to close.
               setTimeout(() => setEditing(true), Platform.OS === "ios" ? 350 : 0);
-            }}
-          />
-        ) : null}
-        {open && view.solo && ["forming", "spot_set", "live"].includes(view.state) ? (
-          <Button
-            kind="quiet"
-            label={ONE_ON_ONE_COPY.addPlace}
-            onPress={() => {
-              setMenu(false);
-              setTimeout(() => setPlaceOpen(true), Platform.OS === "ios" ? 350 : 0);
             }}
           />
         ) : null}
@@ -603,7 +587,6 @@ const styles = StyleSheet.create({
   lineText: { fontSize: 15, color: palette.text },
   lineLink: { fontFamily: fonts.headline, color: palette.accentText },
   planLine: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44 },
-  editLink: { fontSize: 14, color: palette.accentText, textDecorationLine: "underline" },
   faces: { flexDirection: "row", gap: 6, marginVertical: spacing.md },
   face: { width: 44, height: 44, borderRadius: 22 },
   faceEmpty: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },

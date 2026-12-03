@@ -95,13 +95,9 @@ export const ONE_ON_ONE_COPY = {
   firstLine: "You both said yes. Say hi!",
   chatEnded: "This chat has ended.",
   oneOnOneAt: (event: string) => `1-on-1 at ${event}`,
-  addPlace: "Add a place or time",
-  place: "A place",
-  time: "A time",
+  // F7: no place or time is asked for in a 1-on-1 any more; one set by an older build still
+  // reads in the chat's header, and "the event itself" is said like this.
   atTheEvent: "At the event itself",
-  timePlaceholder: "e.g. around 7",
-  save: "Save",
-  clear: "Take the place away",
   removeConnection: "Remove connection",
   removeNote: "Your chat ends for both of you. They aren't told.",
   seeProfile: "See their profile",

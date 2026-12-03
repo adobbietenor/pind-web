@@ -7,16 +7,18 @@
 // of you removes the connection, calls off the 1-on-1, blocks or reports the other (P274,
 // P308–P310). Only its two can read or write it (connection_messages' policies, P268/P311).
 //
-// When a 1-on-1 between you is on (or just done), its event sits under the header: the
-// optional "Add a place or time" (nothing depends on it), "I've arrived" on the night, and
-// A17's "How did it go?" after it. No step here asks for a place or time.
+// When a 1-on-1 between you is on (or just done), its event sits under the header: "I've
+// arrived" on the night, and A17's "How did it go?" after it. **No place or time here at all**
+// (F7, Build 23 walk): the "Add a place or time" control is gone — its "at the event itself"
+// changed nothing in the chat, and nothing ever depended on it (a pair goes live and done at
+// the event's own times). A place set by an older build still reads in the header.
 //
 // Long-press their message to report THEM (H9): a report on the person, which also ends
 // the chat. The thread is lib/thread.ts's, as the room's and a squad's.
 import { useQuery } from "@tanstack/react-query";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { A24_COPY, AFTER_COPY, colors as palette, effectiveEnd, fonts, HERE_COPY, ONE_ON_ONE_COPY, SOLO_COPY, spacing, type ThreadMessage } from "@pind/shared";
 import { AppScreen } from "@/components/AppScreen";
 import { Avatar } from "@/components/Avatar";
@@ -25,7 +27,6 @@ import { ImHere } from "@/components/ImHere";
 import { MessageSheet } from "@/components/MessageSheet";
 import { MoreButton, ReportBlockSheet } from "@/components/ReportBlock";
 import { Sheet } from "@/components/Sheet";
-import { SoloPlace } from "@/components/SoloPlace";
 import { Tap } from "@/components/Tap";
 import { ThreadMessages } from "@/components/ThreadMessages";
 import { Trouble } from "@/components/Trouble";
@@ -60,7 +61,6 @@ export default function PairChatScreen() {
   const [draft, setDraft] = useState("");
   const [trouble, setTrouble] = useState<Described | null>(null);
   const [menu, setMenu] = useState(false);
-  const [placeOpen, setPlaceOpen] = useState(false);
   const [held, setHeld] = useState<ThreadMessage | null>(null);
   const [busy, setBusy] = useState(false);
   const [laterHidden, setLaterHidden] = useState<boolean | null>(null);
@@ -172,8 +172,7 @@ export default function PairChatScreen() {
 
       {trouble ? <Trouble what={trouble} onRetry={refresh} busy={busy} /> : null}
 
-      {/* The 1-on-1's one optional line: A17 after the night, "I've arrived" on it, else the
-          optional place or time. */}
+      {/* The 1-on-1's one optional line: A17 after the night, "I've arrived" on it. */}
       {card?.state === "done" ? (
         <Tap accessibilityRole="button" onPress={() => router.push({ pathname: "/after/[slug]", params: { slug: card.gathering.slug } })} style={styles.line}>
           <Text style={styles.lineText} numberOfLines={1}>
@@ -195,19 +194,6 @@ export default function PairChatScreen() {
           }}
         />
       ) : null}
-      {card && on ? (
-        <SoloPlace
-          crewId={card.crewId}
-          spots={card.spots}
-          spotId={card.plan.spotId}
-          atEvent={card.plan.atEvent}
-          timeNote={card.plan.timeNote}
-          onChanged={refresh}
-          open={placeOpen}
-          onOpenChange={setPlaceOpen}
-          row={!(night && laterHidden === false)}
-        />
-      ) : null}
 
       {/* One "⋯" (A24): the chat's options, then report or block — two taps to a report (H9). */}
       <ReportBlockSheet
@@ -216,9 +202,6 @@ export default function PairChatScreen() {
         onDone={() => { void queryClient.invalidateQueries({ queryKey: MY_CHATS_KEY }); refresh(); }}
         extra={<View style={{ gap: spacing.sm, marginBottom: spacing.md }}>
         <Button kind="quiet" label={ONE_ON_ONE_COPY.seeProfile} onPress={() => { setMenu(false); router.push(`/person/${chat.personId}`); }} />
-        {card && on ? (
-          <Button kind="quiet" label={ONE_ON_ONE_COPY.addPlace} onPress={() => { setMenu(false); setTimeout(() => setPlaceOpen(true), Platform.OS === "ios" ? 350 : 0); }} />
-        ) : null}
         {card && on && night && laterHidden === true ? (
           <Button kind="quiet" label={HERE_COPY.label} onPress={() => { setLaterHidden(false); setMenu(false); }} />
         ) : null}

@@ -151,7 +151,8 @@ try {
   for (let t = 0; t < 30 && !at.startsWith("/chat/"); t++) { await sleep(500); at = await bea.path(); }
   const chatId = at.replace("/chat/", "");
   step("Accept opens Bea's chat", at.startsWith("/chat/") && (await bea.until(ONE_ON_ONE_COPY.firstLine)));
-  step("…with nothing asked about a place or time (the row is optional, nothing is open)", (await bea.body()).includes(ONE_ON_ONE_COPY.addPlace) && !(await bea.body()).includes(ONE_ON_ONE_COPY.timePlaceholder));
+  // F7: no place or time control in the chat at all, not even an optional row.
+  step("…with nothing asked about a place or time, and no place or time control (F7)", !/Add a place|Add a time|No plan yet/.test(await bea.body()));
   const [conn] = await must(await rest(`/rest/v1/connections?id=eq.${chatId}&select=person_a,person_b`), "the connection");
   step("the yes made them connections", conn && [conn.person_a, conn.person_b].sort().join() === [people.Ari.personId, people.Bea.personId].sort().join());
   const told = await must(await rest(`/rest/v1/notifications?person_id=eq.${people.Ari.personId}&kind=eq.plan_status&select=body`), "Ari's #3");

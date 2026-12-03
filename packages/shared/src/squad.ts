@@ -128,7 +128,6 @@ export const SQUAD_FORM_COPY = {
   remove: "Remove",
   start: "Start squad",
   save: "Save",
-  noPlan: "No plan yet · add a place or time",
   edit: "Edit",
   // The ••• sheet's way into the form (UI pass 1, round 2).
   editMenu: "Edit name, details, place or time",

@@ -93,12 +93,6 @@ export async function soloRequests(): Promise<SoloRequest[]> {
   }));
 }
 
-// Either of the two, no confirmation, never required: a curated spot, the event itself, or
-// neither; a time in words.
-export async function setSoloPlace(crewId: string, spotId: string | null, atEvent: boolean, timeNote: string): Promise<void> {
-  await said(supabase().rpc("set_solo_place", { p_crew: crewId, p_spot: spotId as string, p_at_event: atEvent, p_time_note: timeNote }));
-}
-
 // What the crowd page and the person sheet need: all of it the viewer's own (my_solo here,
 // my_solo_proposals, my own 1-on-1 membership, my connections) or the database's answer about
 // the other person (solo_people), and the brake.
