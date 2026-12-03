@@ -23,6 +23,7 @@ export type Database = {
           platform: string | null
           via: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           merged_at?: string
@@ -55,6 +56,7 @@ export type Database = {
           person_id: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           attested_at?: string
           person_id: string
@@ -82,6 +84,7 @@ export type Database = {
           updated_at: string
           web: boolean
         }
+        ComputedFields: never
         Insert: {
           ios?: boolean
           name: string
@@ -103,6 +106,7 @@ export type Database = {
           note: string
           person_id: string
         }
+        ComputedFields: never
         Insert: {
           arrived_at?: string
           gathering_id: string
@@ -131,6 +135,7 @@ export type Database = {
           blocker_id: string
           created_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -200,6 +205,7 @@ export type Database = {
           step_up: number
           timezone: string
         }
+        ComputedFields: never
         Insert: {
           adaptive?: boolean
           adjust_min_gatherings?: number
@@ -289,7 +295,7 @@ export type Database = {
           actor: string
           ai_cost_usd: number
           city: string
-          counts: Json
+          counts: NonNullable<Json>
           error: string | null
           finished_at: string | null
           id: number
@@ -297,11 +303,12 @@ export type Database = {
           status: string
           trigger: string
         }
+        ComputedFields: never
         Insert: {
           actor: string
           ai_cost_usd?: number
           city: string
-          counts?: Json
+          counts?: NonNullable<Json>
           error?: string | null
           finished_at?: string | null
           id?: never
@@ -313,7 +320,7 @@ export type Database = {
           actor?: string
           ai_cost_usd?: number
           city?: string
-          counts?: Json
+          counts?: NonNullable<Json>
           error?: string | null
           finished_at?: string | null
           id?: never
@@ -350,6 +357,7 @@ export type Database = {
           unreadable_strikes: number
           url: string
         }
+        ComputedFields: never
         Insert: {
           cadence_seen?: string | null
           confirmed_through?: string | null
@@ -396,6 +404,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["confirmation_kind"]
           to_person: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           crew_id: string
@@ -442,6 +451,7 @@ export type Database = {
           id: string
           to_person: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           from_person: string
@@ -488,6 +498,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -530,6 +541,7 @@ export type Database = {
           source_crew_id: string | null
           source_gathering_id: string | null
         }
+        ComputedFields: never
         Insert: {
           a_seen_at?: string | null
           b_seen_at?: string | null
@@ -591,6 +603,7 @@ export type Database = {
           pin_friend_id: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -637,6 +650,7 @@ export type Database = {
           status: Database["public"]["Enums"]["invite_status"]
           to_person: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           crew_id: string
@@ -702,6 +716,7 @@ export type Database = {
           person_id: string
           seats: number
         }
+        ComputedFields: never
         Insert: {
           arrival_note?: string | null
           arrived_at?: string | null
@@ -755,6 +770,7 @@ export type Database = {
           id: string
           kind: Database["public"]["Enums"]["message_kind"]
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body: string
@@ -796,6 +812,7 @@ export type Database = {
           person_id: string
           proposal_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           person_id: string
@@ -832,6 +849,7 @@ export type Database = {
           proposed_by: string | null
           spot_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           crew_id: string
@@ -895,6 +913,7 @@ export type Database = {
           updated_at: string
           women_only: boolean
         }
+        ComputedFields: never
         Insert: {
           at_event?: boolean
           created_at?: string
@@ -985,6 +1004,7 @@ export type Database = {
           platform: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           last_seen_at?: string
@@ -1024,6 +1044,7 @@ export type Database = {
           status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gathering_id: string
@@ -1069,6 +1090,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["group_link_kind"]
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gathering_id: string
@@ -1100,6 +1122,7 @@ export type Database = {
           promoted_at: string
           promoted_by: string
         }
+        ComputedFields: never
         Insert: {
           channel: string
           gathering_id: string
@@ -1132,6 +1155,7 @@ export type Database = {
           retired_at: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           gathering_id: string
           retired_at?: string
@@ -1164,6 +1188,7 @@ export type Database = {
           source: Database["public"]["Enums"]["gathering_source"]
           urls: string[]
         }
+        ComputedFields: never
         Insert: {
           external_id?: string | null
           first_seen_at?: string
@@ -1203,6 +1228,7 @@ export type Database = {
           meet_at: string
           spot_id: string
         }
+        ComputedFields: never
         Insert: {
           gathering_id: string
           id?: string
@@ -1240,6 +1266,7 @@ export type Database = {
           score: number | null
           scored_at: string
         }
+        ComputedFields: never
         Insert: {
           gathering_id: string
           model?: string | null
@@ -1272,6 +1299,7 @@ export type Database = {
           withdrawn_at: string
           withdrawn_by: string
         }
+        ComputedFields: never
         Insert: {
           gathering_id: string
           note?: string | null
@@ -1334,7 +1362,9 @@ export type Database = {
           venue_id: string | null
           venue_name_raw: string | null
           withdrawn_at: string | null
+          effective_end: string | null
         }
+        ComputedFields: "effective_end"
         Insert: {
           blurb?: string | null
           blurb_at?: string | null
@@ -1366,7 +1396,7 @@ export type Database = {
           slug?: string | null
           source?: Database["public"]["Enums"]["gathering_source"]
           starts_at: string
-          status?: string | null
+          status?: never
           tab: Database["public"]["Enums"]["list_tab"]
           threshold_notified_at?: string | null
           venue_id?: string | null
@@ -1404,7 +1434,7 @@ export type Database = {
           slug?: string | null
           source?: Database["public"]["Enums"]["gathering_source"]
           starts_at?: string
-          status?: string | null
+          status?: never
           tab?: Database["public"]["Enums"]["list_tab"]
           threshold_notified_at?: string | null
           venue_id?: string | null
@@ -1440,7 +1470,7 @@ export type Database = {
           actor: string
           ai_cost_usd: number
           city: string
-          counts: Json
+          counts: NonNullable<Json>
           error: string | null
           finished_at: string | null
           id: number
@@ -1450,11 +1480,12 @@ export type Database = {
           tm_calls: number
           trigger: string
         }
+        ComputedFields: never
         Insert: {
           actor: string
           ai_cost_usd?: number
           city: string
-          counts?: Json
+          counts?: NonNullable<Json>
           error?: string | null
           finished_at?: string | null
           id?: never
@@ -1468,7 +1499,7 @@ export type Database = {
           actor?: string
           ai_cost_usd?: number
           city?: string
-          counts?: Json
+          counts?: NonNullable<Json>
           error?: string | null
           finished_at?: string | null
           id?: never
@@ -1498,6 +1529,7 @@ export type Database = {
           status: Database["public"]["Enums"]["keep_status"]
           to_person: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decided_at?: string | null
@@ -1550,6 +1582,7 @@ export type Database = {
           token_hash: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -1598,6 +1631,7 @@ export type Database = {
           venue_id: string
           walk_minutes: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1644,6 +1678,7 @@ export type Database = {
           pin_id: string | null
           venue_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor: string
@@ -1674,6 +1709,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           name: string
           slug: string
@@ -1701,6 +1737,7 @@ export type Database = {
           solo_proposal: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           chat_message?: boolean
           day_of?: boolean
@@ -1759,6 +1796,7 @@ export type Database = {
           solo_proposal_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           body: string
@@ -1859,12 +1897,13 @@ export type Database = {
           sent: boolean
           subject: string
         }
+        ComputedFields: never
         Insert: {
           at?: string
           error?: string | null
           id?: never
           kind: string
-          local_day?: string
+          local_day?: never
           sent: boolean
           subject: string
         }
@@ -1873,7 +1912,7 @@ export type Database = {
           error?: string | null
           id?: never
           kind?: string
-          local_day?: string
+          local_day?: never
           sent?: boolean
           subject?: string
         }
@@ -1890,6 +1929,7 @@ export type Database = {
           utc_hour: number
           utc_minute: number
         }
+        ComputedFields: never
         Insert: {
           cron?: string
           grace_minutes?: number
@@ -1923,6 +1963,7 @@ export type Database = {
           provider_id: string | null
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           channel: Database["public"]["Enums"]["contact_kind"]
           gathering_id: string
@@ -1983,6 +2024,7 @@ export type Database = {
           photo_status: Database["public"]["Enums"]["photo_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_user_id?: string | null
           created_at?: string
@@ -2037,6 +2079,7 @@ export type Database = {
           updated_at: string
           women_only_rooms: boolean
         }
+        ComputedFields: never
         Insert: {
           age_attested_at?: string
           app_nudge_seen_at?: string | null
@@ -2080,6 +2123,7 @@ export type Database = {
           person_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           instagram: string
@@ -2107,6 +2151,7 @@ export type Database = {
           categories: Database["public"]["Enums"]["gathering_category"][]
           person_id: string
         }
+        ComputedFields: never
         Insert: {
           categories?: Database["public"]["Enums"]["gathering_category"][]
           person_id: string
@@ -2131,6 +2176,7 @@ export type Database = {
           person_id: string
           tag: string
         }
+        ComputedFields: never
         Insert: {
           on_list?: boolean
           person_id: string
@@ -2172,6 +2218,7 @@ export type Database = {
           reason: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           ai_cost_usd?: number
           at?: string
@@ -2218,6 +2265,7 @@ export type Database = {
           id: string
           pin_id: string
         }
+        ComputedFields: never
         Insert: {
           age_attested_at?: string | null
           claim_token_hash: string
@@ -2258,6 +2306,7 @@ export type Database = {
           solo_visibility: Database["public"]["Enums"]["solo_visibility"] | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gathering_id: string
@@ -2308,6 +2357,7 @@ export type Database = {
           person_id: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           id?: string
@@ -2358,6 +2408,7 @@ export type Database = {
           venue_name: string | null
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           adjustment?: number | null
           ai_score?: number | null
@@ -2451,7 +2502,7 @@ export type Database = {
           decision: string
           from_target: number
           id: number
-          inputs: Json
+          inputs: NonNullable<Json>
           median_pins: number | null
           min_lead_days: number
           organic_median_pins: number | null
@@ -2468,6 +2519,7 @@ export type Database = {
           week_start: string
           window_days: number
         }
+        ComputedFields: never
         Insert: {
           applied: boolean
           at?: string
@@ -2475,7 +2527,7 @@ export type Database = {
           decision: string
           from_target: number
           id?: never
-          inputs?: Json
+          inputs?: NonNullable<Json>
           median_pins?: number | null
           min_lead_days: number
           organic_median_pins?: number | null
@@ -2499,7 +2551,7 @@ export type Database = {
           decision?: string
           from_target?: number
           id?: never
-          inputs?: Json
+          inputs?: NonNullable<Json>
           median_pins?: number | null
           min_lead_days?: number
           organic_median_pins?: number | null
@@ -2553,6 +2605,7 @@ export type Database = {
           target_person_id: string | null
           target_room_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           context_at?: string | null
           context_crew_id?: string | null
@@ -2560,7 +2613,7 @@ export type Database = {
           created_at?: string
           decision_note?: string | null
           id?: string
-          is_safety?: boolean | null
+          is_safety?: never
           reason: Database["public"]["Enums"]["report_reason"]
           reported_content_snapshot?: string | null
           reporter_id?: string | null
@@ -2579,7 +2632,7 @@ export type Database = {
           created_at?: string
           decision_note?: string | null
           id?: string
-          is_safety?: boolean | null
+          is_safety?: never
           reason?: Database["public"]["Enums"]["report_reason"]
           reported_content_snapshot?: string | null
           reporter_id?: string | null
@@ -2654,6 +2707,7 @@ export type Database = {
           room_id: string
           women_only: boolean
         }
+        ComputedFields: never
         Insert: {
           first_posted_at?: string | null
           gathering_id: string
@@ -2701,6 +2755,7 @@ export type Database = {
           id: string
           room_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -2744,6 +2799,7 @@ export type Database = {
           number: number
           women_only: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gathering_id: string
@@ -2783,6 +2839,7 @@ export type Database = {
           status: Database["public"]["Enums"]["solo_proposal_status"]
           to_person: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           crew_id?: string | null
@@ -2863,6 +2920,7 @@ export type Database = {
           status: Database["public"]["Enums"]["suggestion_status"]
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -2913,6 +2971,7 @@ export type Database = {
           gathering_spot_id: string
           person_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gathering_id: string
@@ -2956,6 +3015,7 @@ export type Database = {
           reason: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           ai_cost_usd?: number
           at?: string
@@ -2998,6 +3058,7 @@ export type Database = {
           read_by: string
           response_id: string
         }
+        ComputedFields: never
         Insert: {
           read_at?: string
           read_by: string
@@ -3031,6 +3092,7 @@ export type Database = {
             | Database["public"]["Enums"]["survey_would_have_gone"]
             | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -3078,6 +3140,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           name: string
           slug: string
@@ -3098,16 +3161,17 @@ export type Database = {
           id: string
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           alias: string
-          alias_key?: string | null
+          alias_key?: never
           created_at?: string
           id?: string
           venue_id: string
         }
         Update: {
           alias?: string
-          alias_key?: string | null
+          alias_key?: never
           created_at?: string
           id?: string
           venue_id?: string
@@ -3130,6 +3194,7 @@ export type Database = {
           source: Database["public"]["Enums"]["gathering_source"]
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           external_id: string
@@ -3164,6 +3229,7 @@ export type Database = {
           updated_at: string
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           bytes?: number | null
@@ -3204,6 +3270,7 @@ export type Database = {
           map_image_path: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string
@@ -3251,7 +3318,7 @@ export type Database = {
         Returns: boolean
       }
       admin_anonymous_testers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           added_at: string
           auth_user_id: string
@@ -3281,7 +3348,10 @@ export type Database = {
         Args: { p_actor: string; p_note?: string; p_person: string }
         Returns: string
       }
-      admin_categorise_gatherings: { Args: never; Returns: number }
+      admin_categorise_gatherings: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       admin_city_import_apply: {
         Args: { p_plan: Json; p_run: number }
         Returns: Json
@@ -3321,7 +3391,10 @@ export type Database = {
         Args: { p_actor: string; p_venue: string }
         Returns: undefined
       }
-      admin_count_ended_gatherings: { Args: never; Returns: number }
+      admin_count_ended_gatherings: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       admin_create_series: {
         Args: {
           p_actor: string
@@ -3331,8 +3404,14 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_delete_expired_crew_messages: { Args: never; Returns: number }
-      admin_delete_expired_room_messages: { Args: never; Returns: number }
+      admin_delete_expired_crew_messages: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      admin_delete_expired_room_messages: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       admin_delete_pin: {
         Args: { p_actor: string; p_note?: string; p_pin: string }
         Returns: undefined
@@ -3352,7 +3431,7 @@ export type Database = {
       admin_end_all_solo_plans: { Args: { p_actor: string }; Returns: number }
       admin_forget_device: { Args: { p_token: string }; Returns: undefined }
       admin_gatherings_without_spots: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           gathering_id: string
           name: string
@@ -3362,7 +3441,7 @@ export type Database = {
           venue_name: string
         }[]
       }
-      admin_groups_tick: { Args: never; Returns: Json }
+      admin_groups_tick: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_hide_person: {
         Args: { p_actor: string; p_note?: string; p_person: string }
         Returns: undefined
@@ -3371,8 +3450,8 @@ export type Database = {
         Args: { p_plan: Json; p_run: number }
         Returns: Json
       }
-      admin_import_due: { Args: never; Returns: Json }
-      admin_import_health: { Args: never; Returns: Json }
+      admin_import_due: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_import_health: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_keep_hidden: {
         Args: { p_actor: string; p_note?: string; p_person: string }
         Returns: undefined
@@ -3425,7 +3504,7 @@ export type Database = {
         }[]
       }
       admin_photo_states: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           check_failing: number
           never_checked: number
@@ -3433,7 +3512,7 @@ export type Database = {
         }[]
       }
       admin_photo_webhook_health: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           last_at: string
           last_body: string
@@ -3650,7 +3729,7 @@ export type Database = {
         Returns: undefined
       }
       admin_solo_brake: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           changed_at: string
           pulled: boolean
@@ -3662,7 +3741,7 @@ export type Database = {
         Returns: Json
       }
       admin_squad_name_states: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           check_failing: number
           never_checked: number
@@ -3697,9 +3776,12 @@ export type Database = {
         }
         Returns: undefined
       }
-      admin_tab_gatherings: { Args: never; Returns: number }
+      admin_tab_gatherings: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       admin_testers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           added_at: string
           added_by: string
@@ -3724,19 +3806,22 @@ export type Database = {
         Args: { p_actor: string; p_gathering: string }
         Returns: undefined
       }
-      admin_unread_comments: { Args: never; Returns: number }
+      admin_unread_comments: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       admin_unwithdraw_gathering: {
         Args: { p_actor: string; p_gathering: string }
         Returns: undefined
       }
       admin_venue_map_keys: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           coord_key: string
           venue_id: string
         }[]
       }
-      admin_watchdog_import: { Args: never; Returns: Json }
+      admin_watchdog_import: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_withdraw_gathering: {
         Args: {
           p_actor: string
@@ -3796,7 +3881,12 @@ export type Database = {
         Returns: undefined
       }
       effective_end: {
-        Args: { g: Database["public"]["Tables"]["gatherings"]["Row"] }
+        Args: {
+          g: Omit<
+            Database["public"]["Tables"]["gatherings"]["Row"],
+            Database["public"]["Tables"]["gatherings"]["ComputedFields"]
+          >
+        }
         Returns: string
       }
       gathering_counts: {
@@ -3813,7 +3903,7 @@ export type Database = {
       }
       group_closes_at: { Args: { p_crew: string }; Returns: string }
       here_now: { Args: { p_gathering: string }; Returns: Json }
-      i_may_meet: { Args: never; Returns: boolean }
+      i_may_meet: { Args: Record<PropertyKey, never>; Returns: boolean }
       invite_connection: {
         Args: { p_gathering: string; p_to: string }
         Returns: undefined
@@ -3841,16 +3931,16 @@ export type Database = {
         Returns: undefined
       }
       my_blocks: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           blocked_at: string
           first_name: string
           person_id: string
         }[]
       }
-      my_chats: { Args: never; Returns: Json }
+      my_chats: { Args: Record<PropertyKey, never>; Returns: Json }
       my_connections: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           connection_id: string
           first_name: string
@@ -3875,7 +3965,7 @@ export type Database = {
         }[]
       }
       my_keep_requests: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           first_name: string
@@ -3887,9 +3977,9 @@ export type Database = {
           request_id: string
         }[]
       }
-      my_one_on_one: { Args: never; Returns: Json }
-      my_photo_rejected: { Args: never; Returns: boolean }
-      my_record_times: { Args: never; Returns: Json }
+      my_one_on_one: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_photo_rejected: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_record_times: { Args: Record<PropertyKey, never>; Returns: Json }
       my_rooms: {
         Args: { p_gathering: string }
         Returns: {
@@ -3904,7 +3994,7 @@ export type Database = {
         Args: { p_gathering: string }
         Returns: Database["public"]["Enums"]["solo_visibility"]
       }
-      my_solo_export: { Args: never; Returns: Json }
+      my_solo_export: { Args: Record<PropertyKey, never>; Returns: Json }
       my_solo_proposals: {
         Args: { p_gathering: string }
         Returns: {
@@ -3920,7 +4010,7 @@ export type Database = {
         }[]
       }
       my_solo_requests: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           first_name: string
@@ -4002,7 +4092,10 @@ export type Database = {
         Returns: undefined
       }
       remove_connection: { Args: { p_other: string }; Returns: undefined }
-      remove_me_under_19: { Args: never; Returns: undefined }
+      remove_me_under_19: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       rename_squad: {
         Args: { p_crew: string; p_name: string }
         Returns: undefined
@@ -4046,7 +4139,7 @@ export type Database = {
       }
       set_women_only_rooms: { Args: { p_on: boolean }; Returns: undefined }
       showed_up: { Args: { p_person: string }; Returns: boolean }
-      solo_available: { Args: never; Returns: boolean }
+      solo_available: { Args: Record<PropertyKey, never>; Returns: boolean }
       solo_people: {
         Args: { p_gathering: string }
         Returns: {

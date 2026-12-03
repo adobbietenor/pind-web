@@ -4,7 +4,7 @@ import { MY_CHATS_COPY, unreadTotal } from "@pind/shared";
 import { InTabs } from "@/components/AppScreen";
 import { TabScene } from "@/components/Motion";
 import { TabBar, type TabMeta } from "@/components/TabBar";
-import { loadMyChats, MY_CHATS_KEY } from "@/lib/myevents";
+import { loadMyChats, MY_CHATS_KEY, useChatsLive } from "@/lib/myevents";
 import { loadRequests, REQUESTS_KEY, requestCount } from "@/lib/requests";
 
 // The four tabs (spec §3): Crowds · My Events · Connections · Profile.
@@ -30,18 +30,20 @@ import { loadRequests, REQUESTS_KEY, requestCount } from "@/lib/requests";
 // **The bar itself is components/TabBar.tsx** (UI pass 1, round 3, item 13): an icon over
 // each label, the active one filled in a soft purple pill, the same on iOS and the web.
 //
-// **My Events' unread count** (A19, 16 Oct 2026; a count on its icon since round 3) reads
-// the same query as the tab itself (MY_CHATS_KEY — one call, shared), refreshed once a
-// minute; signed out, that call makes no request and the count stays off. **Connections'
+// **My Events' unread dot** (A19; a dot since F10, Build 23 walk: the counts are on each chat's
+// row) reads the same query as the tab itself (MY_CHATS_KEY, one call, shared). It moves as
+// messages arrive (useChatsLive: postgres_changes on the three message tables, RLS-filtered),
+// with the minute's poll as the net; signed out, that call makes no request and the dot stays off. **Connections'
 // dot when a request is waiting** (UI pass 1, 077) the same way.
 export default function TabsLayout() {
   const chats = useQuery({ queryKey: MY_CHATS_KEY, queryFn: loadMyChats, refetchInterval: 60_000, staleTime: 15_000 });
   const unread = chats.data ? unreadTotal(chats.data) : 0;
+  useChatsLive();
   const requests = useQuery({ queryKey: REQUESTS_KEY, queryFn: loadRequests, refetchInterval: 60_000, staleTime: 15_000 });
   const waiting = requestCount(requests.data);
   const tabs: Record<string, TabMeta> = {
     crowds: { icon: "pin", label: "Crowds", a11y: "Crowds" },
-    "my-events": { icon: "chat", label: "My Events", count: unread, a11y: unread ? `My Events, ${MY_CHATS_COPY.unreadLabel(unread)}` : "My Events" },
+    "my-events": { icon: "chat", label: "My Events", dot: unread > 0, a11y: unread ? `My Events, ${MY_CHATS_COPY.unreadLabel(unread)}` : "My Events" },
     connections: { icon: "handshake", label: "Connections", dot: waiting > 0, a11y: waiting ? `Connections, ${waiting} waiting` : "Connections" },
     me: { icon: "person", label: "Profile", a11y: "Profile" },
   };

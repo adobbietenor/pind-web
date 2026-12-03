@@ -20,6 +20,8 @@
 //   P310  reporting the other ends the connection and the chat
 //   P311  a keep-in-touch connection has the same one chat: its two CAN, anyone else CANNOT
 //   P312  the chat is closed to a visitor, and to the partner of someone hidden by H9
+//   P320  F10: My Events' 1-on-1 row reads the pair's chat: its last line and what is unread,
+//         cleared by reading it; nobody outside the pair gets the row or the chat's words
 //
 // Run with the harness: npm run test:policies.
 import { test, before, after } from "node:test";
@@ -168,6 +170,34 @@ test("P268 accepted, it is a pair, and the two are connections with one chat: th
   assert.ok((await say("Bob", conn!, "me too")).error, "someone outside the pair wrote in its chat");
   assert.ok((await ppl.Bob!.c.rpc("connection_chat", { p_connection: conn })).data?.length === 0, "an outsider read who is in the chat");
   g.pairAC = crew;
+});
+
+test("P320 F10: My Events' 1-on-1 row reads the pair's chat (last line, unread, cleared by reading); nobody else gets it", async () => {
+  type Crew = { crew_id: string; connection_id: string | null; unread: number; last: { body: string } | null };
+  const rowOf = async (who: string) => {
+    const events = (await must(ppl[who]!.c.rpc("my_chats"), `${who}'s chats`)) as { crews: Crew[] }[];
+    return events.flatMap((e) => e.crews).find((c) => c.crew_id === g.pairAC) ?? null;
+  };
+  // My Events lists only gatherings with a page (a slug); the harness's have none until given one.
+  await must(service.from("gatherings").update({ slug: `${PREFIX}-${run}-a` }).eq("id", g.A).select("id"), "A gets a slug");
+  const conn = (await chatWith("Ann", "Cal"))!;
+  const ann = await rowOf("Ann");
+  assert.ok(ann, "Ann's My Events has no row for her 1-on-1");
+  assert.equal(ann!.connection_id, conn, "the row does not open the pair's chat");
+  assert.equal(ann!.last?.body, "hi Ann", "the row's last line is not the pair's chat");
+  assert.equal(ann!.unread, 1, "Cal's message is not unread for Ann");
+  await must(ppl.Ann!.c.rpc("connection_seen", { p_connection: conn }), "Ann reads the chat");
+  assert.equal((await rowOf("Ann"))!.unread, 0, "reading the chat did not clear the count");
+  assert.equal((await rowOf("Cal"))!.unread, 1, "Ann's message is not unread for Cal");
+  await must(ppl.Cal!.c.rpc("connection_seen", { p_connection: conn }), "Cal reads the chat");
+  await pause();
+  assert.equal((await say("Cal", conn, "see you there")).error, null, "Cal cannot write again");
+  assert.equal((await rowOf("Ann"))!.unread, 1, "a new message did not count as unread");
+  assert.equal((await rowOf("Cal"))!.unread, 0, "your own message counted as unread");
+  // Bob, at the same gathering: no row for their pair, and none of its words anywhere in his.
+  assert.equal(await rowOf("Bob"), null, "an outsider got the pair's row");
+  const bob = JSON.stringify(await must(ppl.Bob!.c.rpc("my_chats"), "Bob's chats"));
+  assert.ok(!bob.includes(conn) && !bob.includes("see you there"), "an outsider's My Events shows the pair's chat");
 });
 
 test("P269 a pair counts as your one 1-on-1: off everyone else's list, nothing else sent or accepted", async () => {

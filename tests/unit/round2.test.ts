@@ -306,7 +306,7 @@ describe("The tab bar (round 3, item 13)", () => {
     for (const [tab, icon] of [["crowds", "pin"], ['"my-events"', "chat"], ["connections", "handshake"], ["me", "person"]]) {
       assert.match(layout, new RegExp(`${tab}: \{ icon: "${icon}"`), `${tab} lost its ${icon}`);
     }
-    assert.match(layout, /count: unread/, "My Events lost its unread count");
+    assert.match(layout, /dot: unread > 0/, "My Events lost its unread dot (F10)");
     assert.match(layout, /dot: waiting > 0/, "Connections lost its dot");
     assert.match(bar, /<Tap\b[\s\S]*?accessibilityRole="tab"/, "a tab is not a Tap");
     assert.doesNotMatch(bar, /Pressable/, "a raw Pressable in the bar (S45)");
@@ -430,5 +430,19 @@ describe("No place or time in a chat (F7)", () => {
     }
     assert.match(read("app/group/[id].tsx"), /\) : view\.squad && planText \? \(/, "the squad's place line shows when nothing is set");
     assert.doesNotMatch(readFileSync("packages/shared/src/squad.ts", "utf8") + readFileSync("packages/shared/src/solo.ts", "utf8"), /No plan yet|Add a place or time/, "'No plan yet' is back in the copy");
+  });
+});
+
+// F10 (Build 23 walk): a dot on My Events when any chat has unread messages, the count on each
+// row, both moved by Realtime through postgres_changes only (never broadcast, which ignores RLS).
+describe("Unread, live (F10)", () => {
+  it("S73 the tabs subscribe once, to postgres_changes on all three message tables, and read my_chats again", () => {
+    const lib = read("lib/myevents.ts");
+    assert.match(read("app/(tabs)/_layout.tsx"), /useChatsLive\(\);/, "the tabs do not listen for messages");
+    assert.match(lib, /CHAT_TABLES = \["room_messages", "crew_messages", "connection_messages"\]/, "a chat's table is missing");
+    assert.match(lib, /\.on\("postgres_changes", \{ event: "INSERT", schema: "public", table \}/, "not postgres_changes");
+    assert.match(lib, /invalidateQueries\(\{ queryKey: MY_CHATS_KEY \}\)/, "a message does not refresh the counts");
+    assert.doesNotMatch(lib, /\.on\("broadcast"/, "broadcast ignores RLS");
+    assert.match(read("app/(tabs)/my-events.tsx"), /row\.unread > 99 \? "99\+" : String\(row\.unread\)/, "a chat row lost its count");
   });
 });

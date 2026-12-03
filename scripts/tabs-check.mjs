@@ -202,6 +202,21 @@ try {
     step(`${t} settles drawn, on ${PATHS[t]}`, (await inked()) > 0.01 && (await path()) === PATHS[t]);
   }
   step("Connections lists Uma", (await tapTab("Connections")) && (await sleep(1500), String(await evaluate("document.body.innerText")).includes("Uma")));
+
+  // F10: Uma writes in their chat while Tia is on another tab, and nothing reloads. The My Events
+  // tab gets its dot from Realtime (postgres_changes), and her row says one unread.
+  const tabLabel = () => evaluate(`[...document.querySelectorAll('[role=tab]')].map(e=>e.getAttribute('aria-label')||'').find(l=>l.startsWith('My Events'))||''`).then(String);
+  step("F10: My Events has no dot before a message", !/unread/.test(await tabLabel()));
+  const conn = await must(await as("Uma", "connection_with", { p_other: people.Tia.personId }), "the pair's chat");
+  await must(await fetch(`${base}/rest/v1/connection_messages`, { method: "POST", headers: { apikey: pub, authorization: `Bearer ${people.Uma.access}`, "content-type": "application/json", prefer: "return=minimal" }, body: JSON.stringify({ connection_id: conn, author_id: people.Uma.personId, body: "see you at the gate" }) }), "Uma writes");
+  let dot = "";
+  for (let i = 0; i < 40 && !/unread/.test(dot); i++) { await sleep(500); dot = await tabLabel(); }
+  // Under 20 s: the minute's poll alone could not explain it, so the live path did it.
+  step(`F10: the My Events dot appears live ("${dot}")`, /1 unread message/.test(dot));
+  await tapTab("My Events");
+  await sleep(2000);
+  const rows = String(await evaluate(`[...document.querySelectorAll('[aria-label]')].map(e=>e.getAttribute('aria-label')).filter(l=>/^Uma/.test(l)).join(' | ')`));
+  step(`F10: Uma's chat row counts one unread ("${rows}")`, /1 unread message/.test(rows));
   ws.close();
 } catch (err) {
   console.log(String(err.message ?? err));
