@@ -73,7 +73,7 @@ export const MY_EVENTS_COPY = {
   upcoming: "Coming up",
   past: "Been",
   // UI pass 1 (049), copy as drawn.
-  emptyHeading: "You haven't Pin'd in to any events yet!",
+  emptyHeading: "You haven't pin'd in to any events yet!",
   empty: "Check out this week's crowds and events. When you tap **Pin in, I'm going**, the event and everyone else going will show up here.",
   emptyLink: "See this week's crowds",
   solo: (spot: string, time: string) => `Your 1-on-1: ${spot}, ${time}`,
@@ -313,7 +313,7 @@ export const ENDED_COPY = {
   lastNight: "Last night",
   startsAt: (time: string) => `Starts at ${time}`,
   went: (n: number) => (n === 1 ? "1 person went" : `${n} people went`),
-  roomTitle: "The Pin'd Meeting Room",
+  roomTitle: "The pin'd Meeting Room",
   meetingEnded: "Meeting has ended",
   viewChat: "View chat",
   findNext: "Find your next event",
@@ -399,7 +399,7 @@ export const INBOX_COPY = {
   hidePast: "Show fewer",
   womenOnlyRoom: "Women-only room",
   // What kind of chat a row is, at a glance (UI pass 1, round 3, item 11).
-  meetingRoom: "Pin'd Meeting Room",
+  meetingRoom: "pin'd Meeting Room",
   everyoneTag: "Everyone going",
   womenOnlyTag: "Women only",
   squadTag: (n: number) => (n === 1 ? "Squad · just you" : `Squad · ${n} of you`),

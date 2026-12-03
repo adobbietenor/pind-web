@@ -328,8 +328,8 @@ export default function CrowdPage() {
   if (view === null) {
     return (
       <AppScreen>
-        <Heading>Not on Pin'd</Heading>
-        {trouble ? <Trouble what={trouble} onRetry={refresh} /> : <Body muted>That crowd is not on Pin'd, or it has finished.</Body>}
+        <Heading>Not on pin'd</Heading>
+        {trouble ? <Trouble what={trouble} onRetry={refresh} /> : <Body muted>That crowd is not on pin'd, or it has finished.</Body>}
       </AppScreen>
     );
   }

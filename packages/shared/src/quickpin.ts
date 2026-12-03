@@ -51,7 +51,7 @@ export const QUICKPIN_COPY = {
   nameTooLong: "That's longer than a first name: 40 characters at most.",
   needParty: "Say who's coming.",
   needGroupSize: `How many of you? A number from 2 to ${PARTY_MAX}.`,
-  needNineteen: "Pin'd is 19+. Tick the box if you're 19 or older.",
+  needNineteen: "pin'd is 19+. Tick the box if you're 19 or older.",
   // After the pin: the confirmation, the count and progress, one primary button, then
   // change or remove, share, add to calendar (spec A26, as changed in M3.2).
   // "You're in", not "You're pinned": plain English for someone who has never used

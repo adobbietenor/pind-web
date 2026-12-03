@@ -41,6 +41,6 @@ function svg(art: { width: number; height: number; body: string }, height: numbe
   );
 }
 
-export const lockupSvg = (height: number, title: string | null = "Pin'd") => svg(LOCKUP, height, title);
+export const lockupSvg = (height: number, title: string | null = "pin'd") => svg(LOCKUP, height, title);
 export const markSvg = (height: number, title: string | null = null) => svg(MARK, height, title);
-export const wordmarkSvg = (height: number, title: string | null = "Pin'd") => svg(WORDMARK, height, title);
+export const wordmarkSvg = (height: number, title: string | null = "pin'd") => svg(WORDMARK, height, title);

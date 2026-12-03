@@ -55,7 +55,7 @@ export const SIGNIN_NOT_ON = "That way in is not switched on yet. Try the email 
 // Anything unrecognised. It used to be the provider's own text, which could carry a
 // hostname or an internal code (said.ts); that text goes to Sentry instead.
 // Not signed in yet, so not the session sentence ("you have not been signed out").
-export const SIGNIN_UNREACHABLE = "Pin'd could not be reached. Check your connection and try again.";
+export const SIGNIN_UNREACHABLE = "pin'd could not be reached. Check your connection and try again.";
 export const SIGNIN_FAILED = "That did not work. Try again, or use another way in.";
 
 // A leftover session this device can no longer refresh. The screen clears it locally

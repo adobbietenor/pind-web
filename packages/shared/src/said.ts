@@ -29,7 +29,7 @@ export const WENT_WRONG = "something went wrong on our side";
 // Why an upload failed, in words — never the error's own text. "Pin'd could not be
 // reached" rather than "load failed": the same cause reads the same on every platform
 // (Safari says "Load failed", the app "Network request failed").
-export const UPLOAD_UNREACHABLE = "Pin'd could not be reached";
+export const UPLOAD_UNREACHABLE = "pin'd could not be reached";
 export const UPLOAD_TOO_BIG = "the photo is too big";
 export const UPLOAD_OTHER = "the upload did not go through";
 

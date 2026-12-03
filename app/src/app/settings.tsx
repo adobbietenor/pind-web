@@ -148,12 +148,12 @@ export default function Settings() {
           <Body>Visible only after you pin in and say you would like to meet. Always on.</Body>
           <View style={{ marginTop: spacing.sm }}>
             <Body muted>
-              Not a setting, because there is no other way to be. Nobody sees your name or your photo until you have both pinned
+              Nobody sees your name or your photo until you have both pinned
               in to the same gathering and both said you would like to meet.
             </Body>
           </View>
           <View style={{ marginTop: spacing.md }}>
-            <Body muted>There is no location permission to manage. Pin&#39;d never asks where you are.</Body>
+            <Body muted>There is no location permission to manage. pin&#39;d never asks where you are.</Body>
           </View>
         </View>
 
@@ -179,7 +179,7 @@ export default function Settings() {
 
         <Text style={styles.sectionName}>Notifications</Text>
         <View style={styles.card}>
-          <Body muted>By push on the app, and by email when you use Pin&#39;d on the web.</Body>
+          <Body muted>By push on the app, and by email when you use pin&#39;d on the web.</Body>
           <View style={{ marginTop: spacing.md }}>
             <NotificationSwitches />
           </View>

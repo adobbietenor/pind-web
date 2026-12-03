@@ -151,7 +151,7 @@ export function CityList({ slug, footer }: { slug: string; footer?: ReactNode })
     return (
       <AppScreen edges={["top"]}>
         <Tabs.Screen options={{ title: city?.name ?? "" }} />
-        <Heading>{city?.name ?? "Not on Pin'd"}</Heading>
+        <Heading>{city?.name ?? "Not on pin'd"}</Heading>
         <Body muted>{HOME_COPY.comingSoon}</Body>
       </AppScreen>
     );

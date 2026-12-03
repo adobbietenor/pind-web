@@ -62,7 +62,7 @@ export function readSession(session: { user: { id: string } } | null | undefined
 
 export const SESSION_OUT = "You are signed out on this device. Sign in again to carry on.";
 export const SESSION_UNREACHABLE =
-  "Pin'd could not be reached. Check your connection and try again. You have not been signed out, and nothing here was lost.";
+  "pin'd could not be reached. Check your connection and try again. You have not been signed out, and nothing here was lost.";
 // The message stays on the read for Sentry, never in the sentence (said.ts).
 export const SESSION_UNSURE = "We could not check your sign-in just now. Try again in a moment.";
 

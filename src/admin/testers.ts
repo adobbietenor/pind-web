@@ -51,8 +51,8 @@ export const testersPage: AdminHandler = async (request, ctx) => {
 <p>${crowd.slug ? `${crowd.people} test people pinned at the seed gathering. Open it in the app as a tester: <a href="${e(appLink)}">${e(appLink)}</a>` : "Not built yet."}</p>
 <p>Eight people: five open to meeting (four with illustrated faces, one with a rejected photo), three pinned without — one with a face, two without — and a mix of tags and party sizes. Refreshing rebuilds them all.</p>
 <h2>Walk it as a stranger</h2>
-<p>Makes a <strong>fresh anonymous tester</strong> and hands it to this browser the way a quick pin does, then opens the test crowd — so A8 → pin → A27 <em>with the email code</em> → faces can be walked on the test crowd. It only ever makes anonymous testers. <strong>Use a private window</strong>: a browser already signed in to Pin'd keeps the session it has.</p>
-<p><strong>At A27, use an address with no Pin'd account</strong> (for example a +walk address): an existing account is merged, and the pin moves to that account, which can only see the test crowd if it is a tester too.</p>
+<p>Makes a <strong>fresh anonymous tester</strong> and hands it to this browser the way a quick pin does, then opens the test crowd — so A8 → pin → A27 <em>with the email code</em> → faces can be walked on the test crowd. It only ever makes anonymous testers. <strong>Use a private window</strong>: a browser already signed in to pin'd keeps the session it has.</p>
+<p><strong>At A27, use an address with no pin'd account</strong> (for example a +walk address): an existing account is merged, and the pin moves to that account, which can only see the test crowd if it is a tester too.</p>
 <form method="post" action="/admin/testers/anonymous-session"><button>Start an anonymous tester session in this browser</button></form>
 ${anonRows}
 

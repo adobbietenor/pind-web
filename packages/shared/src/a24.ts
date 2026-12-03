@@ -10,7 +10,7 @@ export const A24_COPY = {
   reportedLine: "A person reviews every report within 24 hours. You won't be matched with them for 1-on-1, and any chat you had with them has ended.",
   block: (name: string) => `Block ${name}`,
   blockWhat:
-    "You won't see each other anywhere on Pin'd: not on crowd pages, in rooms or in chats. Your chat and connection end, and you leave any squad you share. They aren't told. You can unblock in Settings.",
+    "You won't see each other anywhere on pin'd: not on crowd pages, in rooms or in chats. Your chat and connection end, and you leave any squad you share. They aren't told. You can unblock in Settings.",
   blockConfirm: "Block",
   blockedTitle: (name: string) => `You've blocked ${name}`,
   blockedLine: "They aren't told. You can undo this in Settings → Blocked people.",

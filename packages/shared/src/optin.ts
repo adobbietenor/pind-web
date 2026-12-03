@@ -14,7 +14,7 @@ export const OPTIN_COPY = {
   lede: "Your date of birth and gender are never shown to anyone.",
   // Under 19 at A27 removes the person completely (Alex, M3.2; P103). The screen says
   // so plainly: they told us, and their pin is gone.
-  under19Removed: "Pin'd is 19+. Your pin has been removed, and nothing about you is kept.",
+  under19Removed: "pin'd is 19+. Your pin has been removed, and nothing about you is kept.",
   // The way to sign in, so the same account comes back on another phone.
   contactHeading: "A way to sign in",
   contactWhy: "So you can come back to this on any phone. No password. We send you a code.",
@@ -26,7 +26,7 @@ export const OPTIN_COPY = {
   // The address already has an account: the merge (decisions, M3.2). Until it is
   // proved, nothing moves, and the screen says the pin is safe (Alex).
   emailHasAccount:
-    "That email already has a Pin'd account. We've sent a code to it. Enter it to bring this pin into that account.",
+    "That email already has a pin'd account. We've sent a code to it. Enter it to bring this pin into that account.",
   nothingLost: "Nothing was lost. Your pin is still there. Try again in a moment.",
   // The link path's one safety sheet (spec A27), verbatim.
   safetyHeading: "Before you meet anyone",
@@ -39,11 +39,11 @@ export const OPTIN_COPY = {
     "Women-only rooms on every gathering.",
   ],
   accept: "I've read the privacy policy and terms",
-  finish: "I'm in. Show me who's going",
+  finish: "I'm in, show me who's going",
   // At the top of A27, before the first field (Alex, M3.2: the fix that matters most —
   // Safari deletes a site's data after 7 days, so a returning person arrives as a
   // stranger). Straight to the sign-in step; the merge finds their account.
-  alreadyOnPind: "Already on Pin'd?",
+  alreadyOnPind: "Already on pin'd?",
   signIn: "Sign in",
 } as const;
 

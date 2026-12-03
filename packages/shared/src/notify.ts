@@ -66,7 +66,7 @@ export function tapOpener(open: (path: string) => void): (tap: { id: string; dat
 // PROPOSED copy (Tatiana's to reword).
 export const PUSH_TAKEN = {
   title: "Notifications are off on this phone",
-  line: "Another Pin'd account turned them on for this phone, so they stopped coming to you.",
+  line: "Another pin'd account turned them on for this phone, so they stopped coming to you.",
   yes: "Turn them back on",
   no: "Leave them off",
 } as const;

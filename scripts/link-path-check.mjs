@@ -347,12 +347,12 @@ async function walk(kind) {
     // This is the step Alex could never get past (M3.2 walk, 28 Sept).
     step("the safety sheet", await until(OPTIN_COPY.safetyHeading, 25000));
     const afterSignIn = await body();
-    step("after sign-in the test crowd is still visible", afterSignIn.includes("Test crowd") && !afterSignIn.includes("isn't open to the account") && !afterSignIn.includes("Not on Pin'd"));
+    step("after sign-in the test crowd is still visible", afterSignIn.includes("Test crowd") && !afterSignIn.includes("isn't open to the account") && !afterSignIn.includes("Not on pin'd"));
     await click(OPTIN_COPY.accept);
     await sleep(300);
     await finishA27();
     step("lands on A9", (await evaluate("location.pathname")) === `/crowd/${crowd.slug}`);
-    step("A9 shows the test crowd, not 'Not on Pin'd'", (await until("Test crowd", 15000)) && !(await body()).includes("Not on Pin'd"));
+    step("A9 shows the test crowd, not 'Not on pin'd'", (await until("Test crowd", 15000)) && !(await body()).includes("Not on pin'd"));
 
     // What the database holds now, for whoever this ended up as.
     const who = kind === "merge" ? accountId : anonId;

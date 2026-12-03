@@ -59,7 +59,7 @@ export function Intro() {
 
   if (!show) return null;
   return (
-    <Animated.View accessibilityLabel={`Pin'd. ${ONE_LINER}`} style={[styles.root, { opacity: all }]}>
+    <Animated.View accessibilityLabel={`pin'd. ${ONE_LINER}`} style={[styles.root, { opacity: all }]}>
       {/* Where the native splash drew it: the same file (1024 by 571), 200 wide, centred. */}
       <Image source={require("../../assets/splash-logo.png")} style={styles.logo} contentFit="contain" accessible={false} />
       <Animated.View style={[styles.under, { opacity: tagline, transform: [{ translateY: tagline.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }]}>

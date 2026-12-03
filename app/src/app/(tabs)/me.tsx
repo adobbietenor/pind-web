@@ -257,7 +257,7 @@ export default function Profile() {
               {me.instagram ? `@${me.instagram}` : "Not added. It is optional, and never instead of the photo."}
             </Body>
             <View style={{ marginTop: spacing.sm }}>
-              <Body muted>Only your crewmates, a 1-on-1 partner and your connections can see it. Never the open list.</Body>
+              <Body muted>Only your connections can see this.</Body>
             </View>
             <View style={{ marginTop: spacing.md }}>
               <Button kind="quiet" label={me.instagram ? "Edit or remove" : "Add a handle"} onPress={() => setEditing(true)} />

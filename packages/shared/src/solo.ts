@@ -54,7 +54,7 @@ export function soloRefusal(refusal: unknown): string {
   if (m.includes("open to meeting first")) return "Turn on Open to meeting at this event first.";
   if (m.includes("pin in first")) return "Pin in to this event first.";
   if (m.includes("Women only is for women")) return "Women only is for women, and nonbinary people who chose to be included.";
-  if (m.includes("no longer on Pin'd")) return "This event isn't on Pin'd any more, so this can't change.";
+  if (m.toLowerCase().includes("no longer on pin'd")) return "This event isn't on pin'd any more, so this can't change.";
   return "That didn't work. Try again in a moment.";
 }
 
@@ -105,7 +105,7 @@ export const ONE_ON_ONE_COPY = {
   report: (name: string) => `Report ${name}`,
   reportHint: "Pick what happened. Your chat with them ends.",
   block: (name: string) => `Block ${name}`,
-  blockNote: "You won't see each other on Pin'd any more, and your chat ends. They aren't told.",
+  blockNote: "You won't see each other on pin'd any more, and your chat ends. They aren't told.",
   blockConfirm: "Block",
   blocked: (name: string) => `You've blocked ${name}.`,
   reported: "Thanks. A person reads every report.",

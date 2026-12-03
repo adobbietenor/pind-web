@@ -13,7 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Env } from "../env";
 import { alertsConfigured, domainOf } from "./secrets";
 
-const DEFAULT_FROM = "Pin'd alerts <alerts@pind.social>";
+const DEFAULT_FROM = "pin'd alerts <alerts@pind.social>";
 // The cron has no request to take an origin from, and the admin is always here.
 const SITE = "https://pind.social";
 
@@ -125,7 +125,7 @@ export async function checkSendingDomain(env: Env): Promise<DomainCheck> {
 
 export function testAlert(): { subject: string; body: string } {
   return {
-    subject: "Pin'd: test alert",
+    subject: "pin'd: test alert",
     body: [
       "This is a test, sent from the admin's Configuration page.",
       "",
@@ -141,7 +141,7 @@ export function testAlert(): { subject: string; body: string } {
 // The nightly import failed, or did not produce what it should have.
 export function importFailedAlert(summary: string, errors: string[]): { subject: string; body: string } {
   return {
-    subject: "Pin'd: the nightly import failed",
+    subject: "pin'd: the nightly import failed",
     body: [
       summary,
       "",

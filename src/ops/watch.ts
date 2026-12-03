@@ -30,8 +30,8 @@ export async function checkExpiringCredentials(
     return { message: `Credentials: ${all.map((x) => `${x.name} ${x.says}`).join(" · ")}`, alerted: false };
   }
   const subject = needed.some((x) => x.state === "lapsed")
-    ? "Pin'd: a credential has lapsed"
-    : "Pin'd: a credential is about to lapse";
+    ? "pin'd: a credential has lapsed"
+    : "pin'd: a credential is about to lapse";
   const body =
     needed.map((x) => `${x.name}\n${x.says}\nWhat stops: ${x.what}`).join("\n\n") +
     "\n\nMint a new Apple client secret with:\n  node scripts/apple-client-secret.ts --key <path to the .p8> --kid <Key ID>\n" +

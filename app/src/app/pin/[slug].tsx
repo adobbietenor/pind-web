@@ -98,7 +98,7 @@ export default function QuickPin() {
       .maybeSingle();
     if (error) throw error;
     if (!row) {
-      setTrouble({ says: "That crowd is not on Pin'd." });
+      setTrouble({ says: "That crowd is not on pin'd." });
       setStage("form");
       return;
     }

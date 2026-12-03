@@ -7,7 +7,7 @@
 export const POLICY_VERSION = "draft-2026-09-23";
 
 export const POLICY_DRAFT_NOTICE =
-  "This is a draft. It has not been reviewed by a lawyer, and it will be replaced before Pin'd opens to the public. If anything here is unclear or wrong, write to privacy@pind.social.";
+  "This is a draft. It has not been reviewed by a lawyer, and it will be replaced before pin'd opens to the public. If anything here is unclear or wrong, write to privacy@pind.social.";
 
 export const PRIVACY_CONTACT = "privacy@pind.social";
 

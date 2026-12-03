@@ -162,7 +162,7 @@ export function IdentityStep({ mode, returnTo, onDone, hasAccount = null, notice
 
       {offer ? (
         <View style={{ marginBottom: spacing.lg, gap: spacing.sm }}>
-          <Body>{`That ${NAME[offer]} account already has a Pin'd account. Continue with ${NAME[offer]} to bring this pin into it.`}</Body>
+          <Body>{`That ${NAME[offer]} account already has a pin'd account. Continue with ${NAME[offer]} to bring this pin into it.`}</Body>
           <SignInButton provider={offer} busy={busy === offer} onPress={() => mergeWith(offer)} />
           <Button kind="quiet" label="Use something else" onPress={() => setOffer(null)} />
         </View>

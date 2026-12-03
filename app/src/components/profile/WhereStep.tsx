@@ -79,7 +79,7 @@ export function WhereStep({ personId, neighbourhood, tags, onDone }: WhereStepPr
       <>
         <Heading>Where in the city?</Heading>
         <View style={{ marginBottom: spacing.lg }}>
-          <Body muted>Pin&#39;d never asks where you are. Pick the part of town you&#39;d say you&#39;re from.</Body>
+          <Body muted>pin&#39;d never asks where you are. Pick the part of town you&#39;d say you&#39;re from.</Body>
         </View>
         <NeighbourhoodPicker value={hood} onChange={setHood} />
         <View style={{ marginTop: spacing.lg }}>

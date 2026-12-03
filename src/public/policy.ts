@@ -38,11 +38,11 @@ export function privacy(): Response {
 ${draftBanner()}
 
 <h2>Who we are</h2>
-<p>Pin&#39;d is operated by ${OPERATOR}. Our Privacy Officer is reachable at <a href="mailto:${PRIVACY_CONTACT}">${PRIVACY_CONTACT}</a>. Anything about your personal information, whether a question, a request or a complaint, goes there, and a person reads it.</p>
+<p>pin&#39;d is operated by ${OPERATOR}. Our Privacy Officer is reachable at <a href="mailto:${PRIVACY_CONTACT}">${PRIVACY_CONTACT}</a>. Anything about your personal information, whether a question, a request or a complaint, goes there, and a person reads it.</p>
 
 <h2>Which privacy laws apply, and why</h2>
-<p><strong>Because Pin&#39;d is used in Toronto, Ontario</strong>, and Ontario has no private-sector privacy law of its own, the federal <em>Personal Information Protection and Electronic Documents Act</em> (PIPEDA) governs the personal information we collect from people there, and any that moves between provinces.</p>
-<p><strong>Because Pin&#39;d is based in British Columbia</strong>, British Columbia&#39;s <em>Personal Information Protection Act</em> (PIPA) applies to how we handle personal information within British Columbia, including anyone in British Columbia who uses Pin&#39;d.</p>
+<p><strong>Because pin&#39;d is used in Toronto, Ontario</strong>, and Ontario has no private-sector privacy law of its own, the federal <em>Personal Information Protection and Electronic Documents Act</em> (PIPEDA) governs the personal information we collect from people there, and any that moves between provinces.</p>
+<p><strong>Because pin&#39;d is based in British Columbia</strong>, British Columbia&#39;s <em>Personal Information Protection Act</em> (PIPA) applies to how we handle personal information within British Columbia, including anyone in British Columbia who uses pin&#39;d.</p>
 <p>We follow the stricter of the two wherever they differ.</p>
 
 <h2>What we collect, and when</h2>
@@ -57,18 +57,18 @@ ${draftBanner()}
 <li><strong>After a gathering</strong>, if you choose to answer: how it was (great, okay or not for me).</li>
 </ul>
 <p>When you use a room, a squad or a 1-on-1, we keep its messages, and the reports and blocks you make.</p>
-<p><strong>What we never collect:</strong> your location, your contacts, your phone number, your surname beyond an initial, your ticket or seat, advertising identifiers, or anything about your employer, school or sexual orientation. Pin&#39;d never asks where you are; the only coordinates we hold belong to venues and public places near them.</p>
+<p><strong>What we never collect:</strong> your location, your contacts, your phone number, your surname beyond an initial, your ticket or seat, advertising identifiers, or anything about your employer, school or sexual orientation. pin&#39;d never asks where you are; the only coordinates we hold belong to venues and public places near them.</p>
 
 <h2>Who can see what</h2>
 <ul>
 <li>Anyone can see <strong>how many</strong> people have pinned in to a gathering and how many would like to meet. Never who.</li>
 <li>Your first name and photo are seen <strong>only by people who have also pinned in to the same gathering and also said they would like to meet</strong>, and never by anyone you have blocked, or who has blocked you.</li>
 <li>Your Instagram handle, if you add one, is seen only by a 1-on-1 partner and your connections. Never on the open list, never on a public page.</li>
-<li>Your gender, birth year and email address are seen by nobody but you (and the few people who operate Pin&#39;d, when they must).</li>
+<li>Your gender, birth year and email address are seen by nobody but you (and the few people who operate pin&#39;d, when they must).</li>
 </ul>
 
 <h2>The automated photo check</h2>
-<p>Every photo is checked automatically when you upload it, by Anthropic&#39;s AI service. It looks only for things that are not allowed (nudity, hate imagery, violence) and for anyone who may be under 19. Your photo shows as soon as you add it; the check can only take it down. If it is rejected, <strong>the image is deleted at once</strong>, you are told, and you can add another. We keep a record that the check happened, and its result, for 12 months. If the check thinks someone may be under 19, a person at Pin&#39;d looks at it; that is never shown to you or anyone else as a verdict about you.</p>
+<p>Every photo is checked automatically when you upload it, by Anthropic&#39;s AI service. It looks only for things that are not allowed (nudity, hate imagery, violence) and for anyone who may be under 19. Your photo shows as soon as you add it; the check can only take it down. If it is rejected, <strong>the image is deleted at once</strong>, you are told, and you can add another. We keep a record that the check happened, and its result, for 12 months. If the check thinks someone may be under 19, a person at pin&#39;d looks at it; that is never shown to you or anyone else as a verdict about you.</p>
 
 <h2>Where your information is kept and processed</h2>
 <p>Your profile, pins, photos and messages are stored by <strong>Supabase</strong>, in its <strong>Montreal, Canada</strong> region. Some services we use process information outside Canada, in the <strong>United States</strong>, where it may be accessible to authorities there under US law:</p>
@@ -108,7 +108,7 @@ ${draftBanner()}
 
 <h2>Changes</h2>
 <p>This is a draft. When it is replaced we will say so in the app and ask you to accept the new version before you carry on.</p>`,
-    { title: "Privacy · Pin'd", description: "How Pin'd handles your personal information.", footer: FOOTER },
+    { title: "Privacy · pin'd", description: "How pin'd handles your personal information.", footer: FOOTER },
   );
 }
 
@@ -119,13 +119,13 @@ export function terms(): Response {
 ${draftBanner()}
 
 <h2>Who you are agreeing with</h2>
-<p>Pin&#39;d is operated by ${OPERATOR}. By pinning in or making an account you agree to these terms and to our <a href="/privacy">privacy policy</a>.</p>
+<p>pin&#39;d is operated by ${OPERATOR}. By pinning in or making an account you agree to these terms and to our <a href="/privacy">privacy policy</a>.</p>
 
-<h2>Who can use Pin&#39;d</h2>
+<h2>Who can use pin&#39;d</h2>
 <p>You must be <strong>19 or older</strong>. You must use your own first name and a photo of you.</p>
 
-<h2>What Pin&#39;d is, and what it is not</h2>
-<p>Pin&#39;d helps people who are already going to the same event find each other beforehand. Once two people who would like to meet have pinned in, they can talk in the event&#39;s room and go together in a squad or 1-on-1.</p>
+<h2>What pin&#39;d is, and what it is not</h2>
+<p>pin&#39;d helps people who are already going to the same event find each other beforehand. Once two people who would like to meet have pinned in, they can talk in the event&#39;s room and go together in a squad or 1-on-1.</p>
 <p><strong>We organise nothing.</strong> We do not run, host or attend the events or the meetups, we do not check who people are beyond what these terms ask, and we are not responsible for what happens when people meet. You decide whether to meet anyone, and you can leave a room, a squad or a 1-on-1 at any time. Meet in public, tell someone where you are going, and trust your judgement.</p>
 
 ${houseRulesRow()}
@@ -134,16 +134,16 @@ ${houseRulesRow()}
 <p>${escape(SAFETY_COPY.app)} We may hide or remove anyone who breaks these rules, and remove content without notice. Anything about safety goes to <a href="mailto:${SAFETY}">${SAFETY}</a>, and a person reads it.</p>
 
 <h2>Your content</h2>
-<p>Your name, photo, tags and messages stay yours. You let us show them to the people these terms and the privacy policy say can see them, for as long as they are on Pin&#39;d.</p>
+<p>Your name, photo, tags and messages stay yours. You let us show them to the people these terms and the privacy policy say can see them, for as long as they are on pin&#39;d.</p>
 
 <h2>Liability</h2>
-<p>Pin&#39;d is provided as it is, free of charge. To the extent the law allows, we are not liable for losses arising from events, meetups or other people&#39;s conduct.</p>
+<p>pin&#39;d is provided as it is, free of charge. To the extent the law allows, we are not liable for losses arising from events, meetups or other people&#39;s conduct.</p>
 
 <h2>Law</h2>
-<p><strong>Because Pin&#39;d is based in British Columbia</strong>, these terms are governed by the laws of British Columbia and the federal laws of Canada that apply there.</p>
+<p><strong>Because pin&#39;d is based in British Columbia</strong>, these terms are governed by the laws of British Columbia and the federal laws of Canada that apply there.</p>
 
 <h2>Changes</h2>
 <p>This is a draft. When it is replaced we will say so in the app and ask you to accept the new version before you carry on.</p>`,
-    { title: "Terms · Pin'd", description: "The terms for using Pin'd.", footer: FOOTER },
+    { title: "Terms · pin'd", description: "The terms for using pin'd.", footer: FOOTER },
   );
 }

@@ -73,7 +73,7 @@ export const THRESHOLD_EXPLANATION = "When two people are open to meeting, a roo
 // is said. The old set read as a safety notice on a product about making friends.
 export const HOUSE_RULES = [
   "Make friends how you used to: in person.",
-  "You see each other, or neither of you does.",
+  "You either both see each other, or neither does.",
   "Come as you are. No pressure, no commitment.",
 ] as const;
 
@@ -133,7 +133,7 @@ export const GENDER_WHY = "Asked once, for women-only rooms. It never appears on
 
 // The 19+ stop is hard and has no soft fail (H8). The line is plain rather than
 // apologetic: there is nothing to negotiate and nothing to try again.
-export const UNDER_19 = "Pin'd is 19+. You will not be able to continue.";
+export const UNDER_19 = "pin'd is 19+. You will not be able to continue.";
 
 // The photo, asked at A2 and **required only at A27**, when somebody opts in to
 // meeting people at a gathering (Q2, revised). It is never required to pin, and never
@@ -178,7 +178,7 @@ export const SEE_WHOS_GOING = "See who's going";
 // The line under "Pin in · I'm going" on W2 and on the app's A8 alike (UI pass 1, 005): what
 // it costs, then why to say you'd like to meet.
 export function pinNote(cost: string | null | undefined): string {
-  return `${cost ? `${cost}. ` : ""}Say you'd like to meet and you'll see everyone else who did.`;
+  return `${cost ? `${cost}. ` : ""}Say you'd like to meet up, and see who else does.`;
 }
 
 // The question over the counters, W2 and A8/A9 alike.

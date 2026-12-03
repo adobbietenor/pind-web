@@ -237,7 +237,7 @@ describe("My Events says what kind of chat each row is (round 3, item 11)", () =
     assert.deepEqual(e.crews[0].faces, [{ id: "p", firstName: "Ari", photoPath: "a/1.jpg" }]);
     assert.deepEqual(e.crews[1].faces, [], "a missing list is empty, never a crash");
     assert.equal(INBOX_COPY.squadTag(3), "Squad · 3 of you");
-    assert.equal(INBOX_COPY.meetingRoom, "Pin'd Meeting Room");
+    assert.equal(INBOX_COPY.meetingRoom, "pin'd Meeting Room");
   });
 
   it("S62 every chat row has its tag and picture; the Meeting Room is first under its event", () => {
@@ -444,5 +444,42 @@ describe("Unread, live (F10)", () => {
     assert.match(lib, /invalidateQueries\(\{ queryKey: MY_CHATS_KEY \}\)/, "a message does not refresh the counts");
     assert.doesNotMatch(lib, /\.on\("broadcast"/, "broadcast ignores RLS");
     assert.match(read("app/(tabs)/my-events.tsx"), /row\.unread > 99 \? "99\+" : String\(row\.unread\)/, "a chat row lost its count");
+  });
+});
+
+// F11 (Build 23 walk): "pin'd" in lower case in all copy, except the legal operator line, and
+// no em dashes. Read from the source, outside comments, across the shared copy, the app's
+// screens and the Worker's public pages and emails. The AI prompts (instructions to a model)
+// and the admin (Alex's own pages) are not copy. It first proves its pattern finds the one
+// line that must keep "Pin'd", so an empty result means clean, not blind.
+describe("pin'd, and no em dashes (F11)", () => {
+  const strip = (src: string) =>
+    src.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter((l) => !/^\s*(\/\/|\*|\{\/\*)/.test(l)).map((l) => l.replace(/\s\/\/ .*$/, "")).join("\n");
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(f) ? [p] : []; });
+  const copy = [...walk("packages/shared/src"), ...walk("app/src"), ...walk("src/public"), ...walk("src/notify")].filter((p) => !/database\.types/.test(p));
+  const BRAND = /Pin(['’]|&#39;)d/;
+  it("S74 no 'Pin'd' outside the operator line, and no em dash, in any copy", () => {
+    assert.match(readFileSync("src/public/policy.ts", "utf8"), /const OPERATOR = "Tenor Investments \(dba Pin&#39;d\)"/, "S74 cannot see the operator line");
+    assert.ok(copy.length > 100, `S74 reads only ${copy.length} files`);
+    const bad: string[] = [];
+    for (const p of copy) {
+      strip(readFileSync(p, "utf8")).split("\n").forEach((l) => {
+        if ((BRAND.test(l) && !/dba Pin/.test(l)) || /—|&mdash;/.test(l)) bad.push(`${p}: ${l.trim().slice(0, 100)}`);
+      });
+    }
+    assert.deepEqual(bad, []);
+  });
+  it("S75 the F11 lines, word for word", () => {
+    const shared = ["copy.ts", "after.ts", "optin.ts"].map((f) => readFileSync(`packages/shared/src/${f}`, "utf8")).join("\n");
+    assert.match(shared, /"You either both see each other, or neither does\."/);
+    assert.match(shared, /Say you'd like to meet up, and see who else does\./);
+    assert.match(shared, /setting: "Women-only rooms",/);
+    assert.match(shared, /"Once three people have joined, your room can get started\. Until then, you can join the general room for any event\."/);
+    assert.match(shared, /finish: "I'm in, show me who's going",/);
+    assert.match(read("app/(tabs)/me.tsx"), />Only your connections can see this\.</);
+    const settings = read("app/settings.tsx");
+    assert.ok(settings.length > 1000, "S75 cannot read Settings");
+    assert.doesNotMatch(settings + read("app/(tabs)/me.tsx"), /Never the open list|no other way to be/);
   });
 });

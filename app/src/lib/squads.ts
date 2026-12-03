@@ -75,7 +75,7 @@ export async function loadSquads(gatheringId: string, meId: string): Promise<Squ
   ]);
   if (g.error) throw g.error;
   if (list.error) throw list.error;
-  if (!g.data) throw new Said("This gathering is not on Pin'd any more.");
+  if (!g.data) throw new Said("This gathering is not on pin'd any more.");
   const tz = (g.data as unknown as { venues: { cities: { timezone: string } | null } | null }).venues?.cities?.timezone ?? "America/Toronto";
   const { data: spots } = g.data.venue_id
     ? await db.from("meeting_spots").select("id, name").eq("venue_id", g.data.venue_id).eq("active", true).order("name")

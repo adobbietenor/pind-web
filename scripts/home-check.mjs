@@ -131,7 +131,7 @@ try {
   // #1: the header is the way home, on every Expo screen — here from A8, reached through
   // the list, and again from A8 opened cold from a link with nothing underneath it.
   // Home is Toronto's list, not the city picker (29 Oct: the picker was a dead end).
-  const goHome = () => evaluate(`(() => { const e=[...document.querySelectorAll('[role=link]')].find((x) => x.getAttribute('aria-label') === ${JSON.stringify("Pin'd, home")}); if(!e) return false; e.click(); return true; })()`);
+  const goHome = () => evaluate(`(() => { const e=[...document.querySelectorAll('[role=link]')].find((x) => x.getAttribute('aria-label') === ${JSON.stringify("pin'd, home")}); if(!e) return false; e.click(); return true; })()`);
   const HOME = homeList();
   // The path and the list's own heading. Not "no 'Coming soon' on the page": the web keeps
   // the picker's tab mounted underneath, so its text stays in innerText — the first

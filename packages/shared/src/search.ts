@@ -31,7 +31,7 @@ export const SEARCH_COPY = {
   placeholder: "Search by name or venue",
   found: (n: number, q: string) => `${n === 1 ? "1 gathering matches" : `${n} gatherings match`} “${q}”`,
   none: (q: string, city: string) =>
-    `Nothing here matches “${q}”. Pin’d puts up a selection of what’s on in ${city} each week, so most things aren’t here.`,
+    `Nothing here matches “${q}”. pin’d puts up a selection of what’s on in ${city} each week, so most things aren’t here.`,
   thisWeek: "See this week’s crowds",
   suggest: "Suggest it",
   clear: "Clear search",
@@ -42,7 +42,7 @@ export const SEARCH_COPY = {
 export const SUGGEST_TO = "crowds@pind.social";
 
 // The suggest-a-gathering mailto, with what they looked for in the subject.
-export const suggestSubject = (q: string): string => `A gathering for Pin'd: ${q}`;
+export const suggestSubject = (q: string): string => `A gathering for pin'd: ${q}`;
 
 // Interests that could not be remembered: the filter still works on this screen, and
 // the person is told it will not be kept (never a tap that silently does nothing).

@@ -19,7 +19,7 @@ export const ROOM_COPY = {
   // 2+ — the room.
   inRoom: (n: number) => `${n} in the room`,
   // The room's own header (UI pass 1, 057).
-  title: "Pin'd Meeting Room",
+  title: "pin'd Meeting Room",
   here: (n: number) => `${n} in the room`,
   about: "About this room",
   sayHi: "Say hi in the room",

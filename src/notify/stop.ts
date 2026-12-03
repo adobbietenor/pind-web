@@ -16,7 +16,7 @@ import { KIND_NAME, stopTokenValid, type NotificationKind } from "./rules";
 
 const done = (title: string, line: string, status = 200) =>
   page(`${header()}<h1>${escape(title)}</h1><p class="quiet">${escape(line)}</p><p><a href="/">See this week&#39;s crowds</a></p>`, {
-    title: `${title} · Pin'd`,
+    title: `${title} · pin'd`,
     status,
     cache: "private, no-store",
   });
@@ -39,7 +39,7 @@ export async function stopPage(request: Request, env: Env): Promise<Response> {
     `${header()}<h1>Stop ${escape(KIND_NAME[k])}?</h1>
 <p class="quiet">You'll stop getting these emails. You can switch them back on in Settings in the app.</p>
 <form method="post" action="${escape(action.pathname + action.search)}"><button class="cta" type="submit">Stop these</button></form>`,
-    { title: "Stop these · Pin'd", cache: "private, no-store" },
+    { title: "Stop these · pin'd", cache: "private, no-store" },
   );
 }
 

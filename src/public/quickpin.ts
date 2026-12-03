@@ -146,7 +146,7 @@ function signedInScript(env: Env, slug: string): string {
 
 function formPage(env: Env, door: Crowd2, state: FormState, status = 200): Response {
   return page(form(door, state), {
-    title: `${QUICKPIN_COPY.heading} · ${door.gathering.name} · Pin'd`,
+    title: `${QUICKPIN_COPY.heading} · ${door.gathering.name} · pin'd`,
     status,
     head: `<style>${FORM_CSS}</style>`,
     script: signedInScript(env, door.gathering.slug),
@@ -181,7 +181,7 @@ const isClosed = (door: Crowd2) => Date.now() >= Date.parse(door.gathering.effec
 async function openDoor(env: Env, slug: string): Promise<Crowd2 | Response> {
   const door = await crowd(env, slug);
   if (door.status === "redirect") return Response.redirect(`https://pind.social/g/${door.slug}/pin`, 301);
-  if (door.status !== "ok") return notice("Not found", "That crowd is not on Pin'd.");
+  if (door.status !== "ok") return notice("Not found", "That crowd is not on pin'd.");
   return door;
 }
 
@@ -291,7 +291,7 @@ export async function quickPinSubmit(request: Request, env: Env, slug: string): 
   const entry = await appEntry(env, new URL(request.url).origin);
   const cookie = await seal(sessionSecret(env), { userId: tokens.userId, refreshToken: tokens.refreshToken, issuedAt: Date.now() });
   const res = page(done(door, already, needsOptIn, row), {
-    title: `${QUICKPIN_COPY.pinned} · ${door.gathering.name} · Pin'd`,
+    title: `${QUICKPIN_COPY.pinned} · ${door.gathering.name} · pin'd`,
     head: `<style>${FORM_CSS}</style>${entry ? `<link rel="prefetch" href="${escape(entry)}" as="script">` : ""}`,
     // A same-origin marker W2's button reads to say SEE_WHO instead of PIN_IN (M3.2,
     // decided in M3.1: no network, no cookie, no cache change on W2).

@@ -192,7 +192,7 @@ ${weekLine(win)}
 ${body}
 ${pager(path, chips, win, later.length)}`,
     {
-      title: tab === "community" ? "Community · Pin'd" : "This week's crowds · Pin'd",
+      title: tab === "community" ? "Community · pin'd" : "This week's crowds · pin'd",
       description: ONE_LINER,
       // The unfiltered tab, whatever is being filtered or paged: the canonical page
       // is the one worth sharing.
@@ -242,7 +242,7 @@ export async function searchPage(request: Request, env: Env): Promise<Response> 
 ${searchForm(q)}
 ${body}`,
     {
-      title: `${q} · Pin'd`,
+      title: `${q} · pin'd`,
       description: ONE_LINER,
       canonical: `${url.origin}/`,
       footer: withCityLine(W1_FOOTER, found),
@@ -388,7 +388,7 @@ export async function w2(request: Request, env: Env, slug: string, ctx?: Executi
   }
   if (door.status === "withdrawn") {
     // Short, neutral, no counts (spec §2 W2; V13).
-    return notice("No longer on Pin'd", "This gathering is no longer on Pin'd.", 410);
+    return notice("No longer on pin'd", "This gathering is no longer on pin'd.", 410);
   }
   if (door.status === "gone") {
     return notice("Nothing here", "There's no crowd page at this link. It may have moved.", 404);
@@ -439,7 +439,7 @@ ${
 }
 ${map.html}`,
     {
-      title: `${g.name} · Pin'd`,
+      title: `${g.name} · pin'd`,
       // No counts in the preview: it is cached at post time and a stale number
       // would be a dishonest one (H6, W4).
       description: `${when} · ${door.venue.name}. ${ONE_LINER}`,
@@ -740,7 +740,7 @@ export async function w3(request: Request, env: Env, slug: string): Promise<Resp
   const origin = new URL(request.url).origin;
 
   if (door.status === "redirect") return Response.redirect(`${origin}/g/${door.slug}/spot`, 301);
-  if (door.status === "withdrawn") return notice("No longer on Pin'd", "This gathering is no longer on Pin'd.", 410);
+  if (door.status === "withdrawn") return notice("No longer on pin'd", "This gathering is no longer on pin'd.", 410);
   if (door.status === "gone") return notice("Nothing here", "There's no crowd page at this link. It may have moved.", 404);
 
   const v = door.venue;
@@ -757,7 +757,7 @@ ${v.address ? `<p class="addr">${escape(v.address)}</p>` : ""}
 ${real ? `<figure>${venueFrame(real, v)}</figure>` : ""}
 ${open ? `<a class="cta openmap" href="${escape(open)}" target="_blank" rel="noopener"${appleAttr(v)}>${CROWD_PAGE_COPY.openInMaps}</a>` : ""}`,
     {
-      title: `${door.gathering.name} · ${v.name} · Pin'd`,
+      title: `${door.gathering.name} · ${v.name} · pin'd`,
       canonical: `${origin}/g/${door.gathering.slug}/spot`,
       footer: `19+${DOT}leave any time`,
       script: APPLE_MAPS,
@@ -785,7 +785,7 @@ export async function ics(request: Request, env: Env, slug: string): Promise<Res
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Pin'd//EN",
+    "PRODID:-//pin'd//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
@@ -817,8 +817,8 @@ export async function ics(request: Request, env: Env, slug: string): Promise<Res
 export function about(): Response {
   return page(
     `${header()}
-<h1>About Pin&#39;d</h1>
-<p>You&#39;re already going. So are other people. Pin&#39;d is how you find each other beforehand and walk in together, instead of arriving alone because nobody knew who else was coming.</p>
+<h1>About pin&#39;d</h1>
+<p>You&#39;re already going. So are other people. pin&#39;d is how you find each other beforehand and walk in together, instead of arriving alone because nobody knew who else was coming.</p>
 <p>Pin in to something you have a ticket for, or are just going to. If you fancy company, say so. That part is optional, and you can change your mind at any point. Once two people have said so, a room opens for everyone there who would like to meet, so you can say hi first. From there you can start or join a squad, a small group going together, or meet one person 1-on-1.</p>
 <p>No messaging strangers, no swiping, no feed. Just the people who are going to the same thing as you.</p>
 
@@ -826,14 +826,14 @@ ${houseRulesRow()}
 
 <h2 id="safety">Safety</h2>
 <p>Nobody sees your name or your photo until you have both pinned in and said you&#39;d like to meet at the same gathering. Until then there is nothing to browse, which is the point.</p>
-<p>Pin&#39;d is never at the event. The only conversations are about it: its room, for everyone there who would like to meet, and the chat inside a squad or a 1-on-1.</p>
+<p>pin&#39;d is never at the event. The only conversations are about it: its room, for everyone there who would like to meet, and the chat inside a squad or a 1-on-1.</p>
 <p>${escape(SAFETY_COPY.app)} Some reasons hide the person the moment they are used.</p>
-<p>Pin&#39;d never asks where you are. The only coordinates we hold belong to venues and public places near them.</p>
+<p>pin&#39;d never asks where you are. The only coordinates we hold belong to venues and public places near them.</p>
 <p>19+.</p>
 
 <h2>Say hello</h2>
 <p>Know a gathering that belongs here? <a href="mailto:${SUGGEST_TO}">${SUGGEST_TO}</a>.${DOT}Anything about safety goes to <a href="mailto:${REPORT_TO}">${REPORT_TO}</a>, and a person reads it.</p>`,
-    { title: "About · Pin'd", description: ONE_LINER, footer: `<a href="/">this week&#39;s crowds</a>${DOT}19+` },
+    { title: "About · pin'd", description: ONE_LINER, footer: `<a href="/">this week&#39;s crowds</a>${DOT}19+` },
   );
 }
 

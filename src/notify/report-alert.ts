@@ -37,7 +37,7 @@ export async function reportWebhook(request: Request, env: Env): Promise<Respons
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY.trim()}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: env.NOTIFY_FROM?.trim() || "Pin'd <hello@pind.social>", to, subject: mail.subject, text: mail.text }),
+    body: JSON.stringify({ from: env.NOTIFY_FROM?.trim() || "pin'd <hello@pind.social>", to, subject: mail.subject, text: mail.text }),
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) return json(502, { error: `resend ${res.status}` });

@@ -175,7 +175,7 @@ export default function Person() {
             {hoodName(them.neighbourhood) ? <Text style={styles.hood}>{hoodName(them.neighbourhood)}</Text> : null}
             {/* A number, never which gatherings (Alex, M3.2). */}
             <Text style={styles.hood}>
-              {them.gatherings === 0 ? "New to Pin'd" : `${them.gatherings} gathering${them.gatherings === 1 ? "" : "s"} on Pin'd`}
+              {them.gatherings === 0 ? "New to pin'd" : `${them.gatherings} gathering${them.gatherings === 1 ? "" : "s"} on pin'd`}
             </Text>
           </View>
           {/* A24: report and block, two taps (H9). A24_EXISTS: S24's exception is gone. */}

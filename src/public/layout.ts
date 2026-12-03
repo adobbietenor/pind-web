@@ -350,7 +350,7 @@ export function header(place?: City | null): string {
   const label = place
     ? `<span class="city">${escape(place.name)}, ${escape(place.country)}</span>`
     : "";
-  return `<div class="top"><a href="/" aria-label="Pin&#39;d">${markSvg(24)}${wordmarkSvg(19, null)}</a>${label}</div>`;
+  return `<div class="top"><a href="/" aria-label="pin&#39;d">${markSvg(24)}${wordmarkSvg(19, null)}</a>${label}</div>`;
 }
 
 // Every M2.1 page is noindex and unlinked until the privacy policy lands in M4.1
@@ -359,7 +359,7 @@ export function header(place?: City | null): string {
 // covered by robots.txt.
 export function page(body: string, o: PageOptions): Response {
   const og = [
-    `<meta property="og:site_name" content="Pin&#39;d">`,
+    `<meta property="og:site_name" content="pin&#39;d">`,
     `<meta property="og:title" content="${escape(o.title)}">`,
     o.description ? `<meta property="og:description" content="${escape(o.description)}">` : "",
     o.canonical ? `<meta property="og:url" content="${escape(o.canonical)}">` : "",
@@ -418,6 +418,6 @@ export function houseRulesRow(): string {
 export function notice(title: string, line: string, status = 404): Response {
   return page(
     `${header()}<h1>${escape(title)}</h1><p class="quiet">${escape(line)}</p><p><a href="/">See this week&#39;s crowds</a></p>`,
-    { title: `${title} · Pin'd`, status, cache: "public, max-age=0, s-maxage=60" },
+    { title: `${title} · pin'd`, status, cache: "public, max-age=0, s-maxage=60" },
   );
 }

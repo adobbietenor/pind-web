@@ -73,7 +73,7 @@ export default {
       const outcome = await runCityImport(env, { trigger: "city-cron", actor: CITY_IMPORTER });
       console.log(outcome.message);
       if (outcome.status === "failed") {
-        await sendAlert(env, serviceClient(env), "import_failed", "Pin'd: the City feed import failed", outcome.message).catch((err) =>
+        await sendAlert(env, serviceClient(env), "import_failed", "pin'd: the City feed import failed", outcome.message).catch((err) =>
           console.error("could not send the City feed alert:", err instanceof Error ? err.message : err),
         );
       }

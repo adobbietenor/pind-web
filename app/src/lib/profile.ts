@@ -153,7 +153,7 @@ export async function exportMyData(): Promise<Record<string, unknown>> {
   return {
     exported_at: new Date().toISOString(),
     what_this_is:
-      "Everything Pin'd holds about you, read with your own account so it shows exactly what you can see. " +
+      "Everything pin'd holds about you, read with your own account so it shows exactly what you can see. " +
       "Your gender, birth year and 19+ attestation are in people_private and are visible to nobody but you. " +
       "Reports are the ones you filed: your reason and the date, not the moderation decision.",
     person: { ...person, photo_rejected: rejected.data === true },

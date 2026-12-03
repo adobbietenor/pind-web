@@ -25,7 +25,7 @@ export function reportEmail(a: ReportAlert, origin: string): { subject: string; 
   const who = a.target_kind === "crew" ? `the squad "${a.crew_name ?? "?"}"` : (a.first_name ?? "someone");
   const link = a.person_id ? `${origin}/admin/reports#person-${a.person_id}` : `${origin}/admin/reports`;
   return {
-    subject: `Pin'd report: ${REASON[a.reason] ?? a.reason} — ${who}`,
+    subject: `pin'd report: ${REASON[a.reason] ?? a.reason} · ${who}`,
     text: [
       `A new report on ${who}: ${REASON[a.reason] ?? a.reason}.`,
       a.person_id ? `${a.hidden ? "They are hidden now (H9)." : "They are still visible."} Reports on them in all: ${a.reports_on_them}.` : "",

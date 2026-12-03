@@ -46,7 +46,7 @@ export class PhotoError extends Said {}
 export async function pickPhoto(): Promise<Picked | null> {
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
-    throw new PhotoError("Pin'd needs permission to open your photos. You can change that in Settings.");
+    throw new PhotoError("pin'd needs permission to open your photos. You can change that in Settings.");
   }
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],

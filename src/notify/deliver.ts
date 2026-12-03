@@ -20,7 +20,7 @@ import { serviceClient } from "../supabase";
 
 import { channelFor, emailFor, stopUrl, type Channel, type Pending } from "./rules.ts";
 
-const DEFAULT_FROM = "Pin'd <hello@pind.social>";
+const DEFAULT_FROM = "pin'd <hello@pind.social>";
 
 // ---------------------------------------------------------------------------
 // The job

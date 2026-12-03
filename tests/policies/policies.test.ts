@@ -3926,7 +3926,7 @@ describe("Notifications #2 and #6 — written by the act itself, and refused whe
     await optIn("Kit");
     const jo = await notes("Jo", "room_open");
     assert.equal(jo.length, 1, "the promise did not fire: the first person was not told");
-    assert.match(jo[0].body, /^Kit's going to .* too — say hi$/);
+    assert.match(jo[0].body, /^Kit's going to .* too\. Say hi$/);
     assert.equal((await notes("Kit", "room_open")).length, 0, "the second person was told about themselves");
     await optIn("Lu");
     assert.equal((await notes("Jo", "room_open")).length, 1, "the first person was told twice");
@@ -4104,7 +4104,7 @@ describe("The night and after — #4, A16, connections (V23), the question, #5 (
       const d = await notes(n, "day_of");
       assert.equal(d.length, 1, `${n} was told ${d.length} times`);
       assert.equal(d[0].path, `/group/${crew}`);
-      assert.match(d[0].body, /^(Tonight|Today): .* — tap when you're there$/);
+      assert.match(d[0].body, /^(Tonight|Today): .*\. Tap when you're there$/);
     }
     assert.equal((await notes("Eve", "day_of")).length, 0, "someone outside the group was told");
   });
@@ -4433,7 +4433,7 @@ describe("Women-only rooms only — a real only (Alex, 29 Sept 2026)", () => {
     assert.ok((await rows(cl("Wen").rpc("my_rooms", { p_gathering: W }))).some((r: { women_only: boolean }) => r.women_only), "the room did not open at 3");
     const wen = await rows(w.service.from("notifications").select("body").eq("person_id", people.Wen!.personId).eq("kind", "room_open"));
     assert.equal(wen.length, 1);
-    assert.match(wen[0].body, /^The women-only room for .* is open — say hi$/);
+    assert.match(wen[0].body, /^The women-only room for .* is open\. Say hi$/);
     assert.equal((await rows(cl("Mo").rpc("my_rooms", { p_gathering: W }))).some((r: { women_only: boolean }) => r.women_only), false, "a man was offered the women-only room");
     await ok(cl("Wen").rpc("set_women_only_rooms", { p_on: false }));
     assert.deepEqual(await memberships("Wen"), [false, true]);
@@ -4490,7 +4490,7 @@ describe("Invite — #7, between connections only (Alex, 29 Sept 2026)", () => {
     await ok(invite("Ivy", "Jon", gs[0]!));
     const j = await invites("Jon");
     assert.equal(j.length, 1);
-    assert.match(j[0].body, /^Ivy's going to .* — want to come\?$/);
+    assert.match(j[0].body, /^Ivy's going to .*\. Want to come\?$/);
     await denied(invite("Ivy", "Jon", gs[0]!)); // once
     await pinTo("Jon", gs[1]!);
     await pinTo("Ivy", gs[1]!);

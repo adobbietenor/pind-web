@@ -28,7 +28,7 @@ export const CROWD_COPY = {
   // UI pass 1 (055): the Meeting Room is the main card. "N in the room" rather than the
   // drawn "here right now": the count is who is in the room, not who is looking at it (H6).
   roomKicker: "Main room",
-  roomTitle: "The Pin'd Meeting Room",
+  roomTitle: "The pin'd Meeting Room",
   roomCount: (n: number) => `${n} in the room`,
   roomSayHi: "Say hi",
   seeAll: (n: number) => `See all ${n}`,

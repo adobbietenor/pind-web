@@ -62,7 +62,7 @@ export const PROFILE_OFFER = {
     { icon: "handshake", lead: "Meet one-on-one.", rest: "Opt in separately, only when you want to." },
   ],
   button: "Set Up Your Profile",
-  alreadyOnPind: "Already on Pin'd?",
+  alreadyOnPind: "Already on pin'd?",
   signIn: "Sign in",
 } as const;
 

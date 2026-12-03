@@ -30,7 +30,7 @@ export interface Described {
 // Postgres codes we can say something true and useful about, in words. The code itself
 // never reaches the screen.
 const CODES: Record<string, string> = {
-  "42501": "Pin'd was not allowed to write that",
+  "42501": "pin'd was not allowed to write that",
   "23505": "that already exists",
   "23503": "something it points at is missing",
   "23514": "that value was not accepted",

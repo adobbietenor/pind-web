@@ -31,7 +31,7 @@ export const AFTER_COPY = {
   // people at Pin'd only. Since 29 Oct picking an answer does not send it: Send does, with
   // the comment. PROPOSED copy for the three lines below (Tatiana's to reword).
   commentLabel: "Anything else you'd like to tell us?",
-  commentHint: "Optional. It's sent with your answer, and only people at Pin'd can read it.",
+  commentHint: "Optional. It's sent with your answer, and only people at pin'd can read it.",
   send: "Done",
   thanks: "Thank you, that helps.",
   nothing: "Nothing to do here. This is for people who said they'd like to meet.",
@@ -62,7 +62,7 @@ export const CONNECTIONS_COPY = {
   // (only "invite", by design), so it says what a connection can do today.
   emptyHeading: "No connections yet",
   empty:
-    "Connections are people you've met through Pin'd and want to see again. Keep someone as a connection and you can invite them to the next event you're going to.",
+    "Connections are people you've met through pin'd and want to see again. Keep someone as a connection and you can invite them to the next event you're going to.",
   emptyHow: {
     heading: "How it works",
     items: [
@@ -82,15 +82,15 @@ export const CONNECTIONS_COPY = {
   pickEmpty: "Pin in to something first. You can invite people to what you're going to.",
   going: "Already going",
   invited: "Invited",
-  sent: (name: string) => `Sent. ${name} will get a note from Pin'd.`,
+  sent: (name: string) => `Sent. ${name} will get a note from pin'd.`,
   fiveADay: "That's five invites today. Try again tomorrow.",
   close: "Done",
 } as const;
 
 export const WOMEN_ONLY_COPY = {
-  setting: "Women-only rooms only",
+  setting: "Women-only rooms",
   settingWhat:
-    "You'll only be placed in women-only rooms. Until three of you are there you'll be waiting. We'll say so, and you can join the general room for any one gathering.",
+    "Once three people have joined, your room can get started. Until then, you can join the general room for any event.",
   // Never a number (decisions Q9, docs/visibility.md §12i).
   waitingHeading: "Waiting for the women-only room",
   waitingLine: "It opens when there are three of you. We'll tell you the moment it does.",

@@ -82,7 +82,7 @@ export function emailFor(n: Pick<Pending, "title" | "body" | "path" | "kind">, s
       "",
       `Stop ${KIND_NAME[n.kind]} emails: ${stop}`,
       "",
-      "Pin'd — see who's going, meet them there.",
+      "pin'd: see who's going, meet them there.",
     ].join("\n"),
   };
 }

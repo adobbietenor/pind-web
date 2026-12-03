@@ -67,7 +67,7 @@ export function adminPage(request: Request, email: string, title: string, body: 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${e(title)} · Pin'd admin</title>
+<title>${e(title)} · pin'd admin</title>
 <style>${CSS}</style>
 </head>
 <body><nav>${nav}<span class="who">${e(email)} · staging</span></nav>${flash}<h1>${e(title)}</h1>${body}</body>

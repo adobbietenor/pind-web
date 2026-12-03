@@ -41,7 +41,7 @@ export const commentQueue: AdminHandler = async (request, ctx) => {
 <p style="white-space:pre-wrap;margin:6px 0">${e(r.comment)}</p></td>
 <td>${r.read_at ? `<span class="muted">read by ${e(r.read_by)}<br>${when(r.read_at)}</span>` : postButton(`/admin/comments/${r.id}/read`, "Mark read", backTo)}</td></tr>`;
 
-  const body = `<p class="muted">After the night, A16 asks one question and offers an optional comment. Only the person who wrote it and people at Pin'd can read a comment; it is deleted with their account.
+  const body = `<p class="muted">After the night, A16 asks one question and offers an optional comment. Only the person who wrote it and people at pin'd can read a comment; it is deleted with their account.
 On the moderation rota at the same standard as reports: by 10 a.m. someone has looked. Anything about a person is a safety report — act on it from <a href="/admin/reports">Reports</a>.</p>
 <h2>Unread (${unread.length})</h2>
 <table>${unread.map(row).join("") || `<tr><td class="muted">None.</td></tr>`}</table>
