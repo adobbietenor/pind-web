@@ -215,7 +215,11 @@ try {
   step(`F10: the My Events dot appears live ("${dot}")`, /1 unread message/.test(dot));
   await tapTab("My Events");
   await sleep(2000);
-  const rows = String(await evaluate(`[...document.querySelectorAll('[aria-label]')].map(e=>e.getAttribute('aria-label')).filter(l=>/^Uma/.test(l)).join(' | ')`));
+  const rows = String(await evaluate(`[...document.querySelectorAll('[aria-label]')].map(e=>e.getAttribute('aria-label')).filter(l=>l.startsWith('Uma, ')).join(' | ')`));
+  if (!/1 unread message/.test(rows)) {
+    console.log("     labels: " + String(await evaluate(`[...document.querySelectorAll("[aria-label]")].map(e=>e.getAttribute("aria-label")).join(" | ")`)).slice(0, 1500));
+    console.log("     text: " + String(await evaluate("document.body.innerText")).slice(0, 800).split(String.fromCharCode(10)).join(" / "));
+  }
   step(`F10: Uma's chat row counts one unread ("${rows}")`, /1 unread message/.test(rows));
   ws.close();
 } catch (err) {
