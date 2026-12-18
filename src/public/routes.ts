@@ -13,6 +13,7 @@ import { pngResponse, rasterise } from "./ogpng";
 import { venueMapImage, venueMapUpload } from "./mapserve";
 import { about, favicon, ics, robots, searchPage, w1, w2, w2FactsJson, w3 } from "./pages";
 import { privacy, terms } from "./policy";
+import { support } from "./support";
 import { quickPinPage } from "./quickpin";
 
 // Anything that is not one of ours is the app's (M2.0).
@@ -47,6 +48,7 @@ export async function publicRoutes(request: Request, env: Env, ctx?: ExecutionCo
   // Drafts, at exactly the URLs the Google consent screen links to (M3.2).
   if (pathname === "/privacy") return privacy();
   if (pathname === "/terms") return terms();
+  if (pathname === "/support") return support();
   if (pathname === "/robots.txt") return robots();
   if (pathname === "/favicon.svg") return favicon();
   if (pathname === "/.well-known/apple-app-site-association") return appSiteAssociation();

@@ -52,5 +52,6 @@ describe("The /ingest proxy", () => {
     assert.ok(list.includes("/ingest/*") && list.includes("/ingest"), "the /ingest route is not in run_worker_first");
     // The policy pages Google links to (M3.2): a missing entry would answer them with the app.
     assert.ok(list.includes("/privacy") && list.includes("/terms"), "/privacy or /terms is not in run_worker_first");
+    assert.ok(list.includes("/support"), "/support (the App Store's support URL) is not in run_worker_first");
   });
 });

@@ -12,6 +12,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 const files = [
   "src/public/pages.ts",
   "src/public/policy.ts",
+  "src/public/support.ts",
   ...readdirSync("packages/shared/src").filter((f) => f.endsWith(".ts")).map((f) => join("packages/shared/src", f)),
 ];
 // "one tap", "two taps", "always one tap away" — a claim about how near block and report are.

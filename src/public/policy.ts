@@ -29,7 +29,7 @@ function draftBanner(): string {
   return `<p class="notice"><strong>Draft, not reviewed by a lawyer.</strong> ${escape(POLICY_DRAFT_NOTICE)} Version <code>${escape(POLICY_VERSION)}</code>.</p>`;
 }
 
-const FOOTER = `<a href="/">this week&#39;s crowds</a>${DOT}<a href="/privacy">privacy</a>${DOT}<a href="/terms">terms</a>${DOT}19+`;
+const FOOTER = `<a href="/">this week&#39;s crowds</a>${DOT}<a href="/privacy">privacy</a>${DOT}<a href="/terms">terms</a>${DOT}<a href="/support">help</a>${DOT}19+`;
 
 export function privacy(): Response {
   return page(
