@@ -1,10 +1,10 @@
 // Delivering notifications (M3.3): where each goes, the signed stop link, the email.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { channelFor, emailFor, KINDS, stopToken, stopTokenValid, stopUrl } from "../../src/notify/rules.ts";
 import { jobsFor, NOTIFY_CRON } from "../../src/cron.ts";
-import { NOTIFICATIONS, pushWasTaken, tapOpener } from "../../packages/shared/src/notify.ts";
+import { NOT_SENT_YET, NOTIFICATIONS, SETTINGS_NOTIFICATIONS, pushWasTaken, tapOpener } from "../../packages/shared/src/notify.ts";
 import { Constants, type Database } from "../../packages/shared/src/database.types.ts";
 
 const SECRET = "test-secret-not-real";
@@ -70,6 +70,19 @@ describe("The six kinds, one list", () => {
     // every kind must be a column. M3.3 named one `invites` for the kind `invite`.
     const columns: (keyof Database["public"]["Tables"]["notification_settings"]["Row"])[] = ["digest", "room_open", "plan_status", "day_of", "next_morning", "room_activity", "invite", "solo_proposal", "keep_request", "chat_message"];
     assert.deepEqual([...columns].sort(), db, "a kind has no switch column of its own name");
+  });
+
+  // Settings offered "Monday's crowds" for months with nothing to send it (18 Dec 2026).
+  // Read from the migrations, where every other kind is queued: a kind is hidden exactly
+  // while nothing queues it, so building the digest fails this until its switch is back.
+  it("N10 Settings hides a switch exactly while nothing sends that kind", () => {
+    const sql = readdirSync("supabase/migrations").map((f) => readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
+    const inserts = sql.split(/insert into public\.notifications\b/i).slice(1).map((s) => s.slice(0, 600));
+    const sent = (kind: string) => inserts.some((s) => s.includes(`'${kind}'`));
+    assert.ok(sent("room_open") && sent("next_morning"), "could not see the kinds that are sent (the check found nothing)");
+    for (const { kind } of NOTIFICATIONS) assert.equal(NOT_SENT_YET.includes(kind), !sent(kind), `${kind}: hidden and sent disagree`);
+    assert.deepEqual(SETTINGS_NOTIFICATIONS.map((n) => n.kind), NOTIFICATIONS.map((n) => n.kind).filter((k) => k !== "digest"));
+    assert.match(readFileSync("app/src/components/NotificationSwitches.tsx", "utf8"), /\{on\s*\? SETTINGS_NOTIFICATIONS\.map/);
   });
 
   // Five became seven by editing A18's heading, with no entry weighing either against the

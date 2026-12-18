@@ -304,7 +304,7 @@ export default function Profile() {
             <View style={{ marginTop: spacing.sm }}>
               <Body muted>
                 {me.instagram
-                  ? "Your handle is not on this list. It appears once you share a squad or a 1-on-1 plan, or become connections."
+                  ? "Your handle is not on this list. Only your connections can see it."
                   : "No handle to show."}
               </Body>
             </View>

@@ -19,6 +19,12 @@ export const NOTIFICATIONS: { kind: NotificationKind; label: string; what: strin
   { kind: "digest", label: "Monday's crowds", what: "This week's crowds, every Monday at 6 pm." },
 ];
 
+// What nothing sends yet. The kind and its switch stay in the database; Settings does not
+// offer a switch for something that never arrives (18 Dec 2026). **Whoever builds the
+// Monday digest empties this list** — N10 fails while a sender exists and this hides it.
+export const NOT_SENT_YET: readonly NotificationKind[] = ["digest"];
+export const SETTINGS_NOTIFICATIONS = NOTIFICATIONS.filter((n) => !NOT_SENT_YET.includes(n.kind));
+
 // How an email names the kind it is stopping ("Stop room activity emails").
 export const NOTIFICATION_NAME: Record<NotificationKind, string> = Object.fromEntries(
   NOTIFICATIONS.map((n) => [n.kind, n.label.toLowerCase()]),

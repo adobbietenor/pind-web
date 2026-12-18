@@ -607,7 +607,7 @@ count (Q3).
 "Meet 1-on-1" appears here only as a summary of the per-gathering setting (on at which
 gatherings, and who can see you); it is switched on and off on the pinned crowd page
 (A28), never here.
-Notifications: the nine, toggleable.
+Notifications: toggleable, except the Monday digest, hidden until something sends it (18 Dec 2026).
 Data: export my data, delete account (in-app, required by both stores).
 Sign out (Alex, 10 Oct 2026): this device only, in a card of its own above Delete, two
 taps. Shown only with a permanent sign-in. It takes this phone off the account's push

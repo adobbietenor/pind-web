@@ -5034,3 +5034,20 @@ from whom, what unblocking restores, what a report does automatically). Migratio
 - **Ban** (admin): hide plus a sign-in lock on the account (Auth's `ban_duration`), logged
   `ban`; **unban** lifts both, logged `unban`. A banned person signing in reads "This account
   is suspended", never a generic failure (signInSays, errors.ts; R04).
+
+### Before the reset: the App Store setup, /support and small live errors (Alex, 18 Dec 2026)
+
+- **iOS permission wording** (app/app.config.ts): photos, "pin'd uses your photos so you can add
+  a profile photo of your face."; camera, "pin'd uses your camera so you can take a profile
+  photo." **No microphone permission**: expo-image-picker adds one by default, and
+  `microphonePermission: false` removes it. In the next build, not before.
+- **Our own privacy manifest** (`ios.privacyManifests`): no tracking; what is collected, as
+  `/privacy` says it. PostHog and Sentry data is declared as not linked to the person, because
+  neither is given a name, an email or an account id. The App Store label must say the same.
+- **`/support`** is the App Store's support URL: a Worker page with a short FAQ and
+  privacy@pind.social. Linked from `/privacy` and `/terms` as "help".
+- **Settings**: the "Coming with the rest" card is gone (A24 shipped), and the Monday digest has
+  no switch while nothing sends it (`NOT_SENT_YET`, packages/shared/src/notify.ts). N10 fails
+  when a digest sender exists and the switch is still hidden.
+- **Profile**: the Instagram preview says only connections see a handle; "squads" counts squads,
+  not 1-on-1s.

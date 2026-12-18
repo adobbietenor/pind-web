@@ -1,10 +1,10 @@
-// A23's notification switches (M3.3; spec A18, six). Each is on unless switched off —
-// there is no row until someone switches one off. The same six, in the same words, as
-// the Worker's "stop these" links (packages/shared/src/notify.ts; N08 compares them with
-// the database's list).
+// A23's notification switches (M3.3; spec A18). Each is on unless switched off — there is
+// no row until someone switches one off. The same words as the Worker's "stop these" links
+// (packages/shared/src/notify.ts; N08 compares them with the database's list), less what
+// nothing sends yet (SETTINGS_NOTIFICATIONS: the Monday digest).
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { NOTIFICATIONS, spacing, type NotificationKind } from "@pind/shared";
+import { NOTIFICATIONS, SETTINGS_NOTIFICATIONS, spacing, type NotificationKind } from "@pind/shared";
 import { Trouble } from "@/components/Trouble";
 import { Body, Tick } from "@/components/ui";
 import { failed, type Described } from "@/lib/errors";
@@ -57,7 +57,7 @@ export function NotificationSwitches() {
     <View style={{ gap: spacing.xs }}>
       {trouble ? <Trouble what={trouble} /> : null}
       {on
-        ? NOTIFICATIONS.map((n) => (
+        ? SETTINGS_NOTIFICATIONS.map((n) => (
             <View key={n.kind}>
               <Tick label={n.label} value={on[n.kind]} onChange={(v) => void flip(n.kind, v)} />
               <View style={{ marginTop: -spacing.xs, marginBottom: spacing.xs }}>

@@ -49,7 +49,8 @@ export async function loadMe(): Promise<Me | null> {
     db.from("person_handles").select("instagram").eq("person_id", person.id).maybeSingle(),
     db.from("person_tags").select("tag").eq("person_id", person.id),
     db.from("pins").select("id").eq("person_id", person.id),
-    db.from("crew_members").select("id").eq("person_id", person.id).is("left_at", null),
+    // Squads only: a 1-on-1 is a crew too, and was counted as one (18 Dec 2026).
+    db.from("crew_members").select("id").eq("person_id", person.id).eq("kind", "crew").is("left_at", null),
     db.rpc("my_photo_rejected"),
   ]);
   // Never read a failed answer as "not rejected" — that would hide the one sentence the

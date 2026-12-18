@@ -1,6 +1,6 @@
 // A23 — Safety & settings. The M3.1 half: export my data, and delete my account.
-// The notification switches (seven) and "women-only rooms only" arrived in M3.3.
-// Blocked people and my reports arrive with the milestone that creates them (M3.5).
+// The notification switches and "women-only rooms only" arrived in M3.3; blocked people
+// (A24) on 16 Nov 2026.
 //
 // **"Women-only rooms only" is a real only** (Alex, 29 Sept): shown only to someone
 // eligible (a woman, or nonbinary and included), it places you in the women-only room
@@ -280,12 +280,6 @@ export default function Settings() {
           )}
         </View>
 
-        <Text style={styles.sectionName}>Coming with the rest</Text>
-        <View style={styles.card}>
-          <Body muted>
-            Blocked people and the reports you have filed arrive with the safety tools.
-          </Body>
-        </View>
       </AppScreen>
   );
 }

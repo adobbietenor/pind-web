@@ -478,6 +478,8 @@ describe("pin'd, and no em dashes (F11)", () => {
     assert.match(shared, /"Once three people have joined, your room can get started\. Until then, you can join the general room for any event\."/);
     assert.match(shared, /finish: "I'm in, show me who's going",/);
     assert.match(read("app/(tabs)/me.tsx"), />Only your connections can see this\.</);
+    // The preview said squadmates saw it until 18 Dec 2026, which M3.7 had ended.
+    assert.match(read("app/(tabs)/me.tsx"), /Your handle is not on this list\. Only your connections can see it\./);
     const settings = read("app/settings.tsx");
     assert.ok(settings.length > 1000, "S75 cannot read Settings");
     assert.doesNotMatch(settings + read("app/(tabs)/me.tsx"), /Never the open list|no other way to be/);
